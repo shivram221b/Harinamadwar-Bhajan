@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.34';
+const WEB_VERSION = '4.35';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -609,7 +609,7 @@ async function showSong(pos, keepTab, keepScroll) {
   let lyrics = nb(esc(parts[0]));
   const summary = parts[1] || splitSummary(s.lyrics)[1];
   if (book.id === 'bhs' && !t && lang !== 'sa' && lang !== 'en') {
-    // Book 4: English, Tamil and Devanagari (29 Nov); Kannada follows in the next batch
+    // Book 4: all four scripts are present (29 Nov); this note only shows if a kirtan is missing in one
     const name = LANGS.find(l => l.code === lang).name;
     lyrics = `<span class="note">(${name} lyrics are coming soon – showing English.)</span>\n\n` + lyrics;
   } else if (!t && lang !== 'en') {
@@ -2130,7 +2130,7 @@ function bhsFilterBar(cat, n) {
     opts(k).map(([v, c]) => `<option value="${esc(v)}"${bhsF[k] === v ? ' selected' : ''}>${esc(v)} (${c})</option>`).join('') + '</select></label>';
   return `<li class="ix-bf"><div class="bf-grid">${BHS_F.map(sel).join('')}</div>` +
     `<div class="bf-meta">${n} ${n === 1 ? 'kirtan' : 'kirtans'}${bhsOn() ? ' · <button class="bf-clear" type="button">Clear filters</button>' : ''}` +
-    ` · lyrics in English, Tamil and Devanagari (Kannada to follow)</div></li>`;
+    ` · lyrics in English, Tamil, Kannada and Devanagari</div></li>`;
 }
 $('song-list').addEventListener('change', e => {
   const k = e.target && e.target.dataset && e.target.dataset.bf; if (!k) return;
