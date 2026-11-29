@@ -89,14 +89,17 @@ async function accessStart() {
   await Promise.race([accessCheck(), new Promise(r => setTimeout(r, 4000))]);   // never keep the app waiting long
   accessState = computeState();
   applyWatermark();
-  // check again whenever the app comes back to the front
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible') return;
-    const before = accessState;
-    await accessCheck(); accessState = computeState();
-    if (accessState !== before) { if (accessState === 'open') afterUnlock(); else route(); }
-  });
-  window.addEventListener('online', async () => { await accessCheck(); const s = computeState(); if (s !== accessState) { accessState = s; if (s === 'open') afterUnlock(); else route(); } });
+  // check again whenever the app comes back to the front, when the internet returns,
+  // and every 2 minutes while it stays open (so a switch-off or removal locks the app straight away – 29 Nov)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheckAccess(); });
+  window.addEventListener('online', recheckAccess);
+  setInterval(() => { if (document.visibilityState === 'visible') recheckAccess(); }, 120000);
+}
+async function recheckAccess() {
+  if (!accessOn()) return;
+  const before = accessState;
+  await accessCheck(); accessState = computeState();
+  if (accessState !== before) { if (accessState === 'open') afterUnlock(); else route(); }
 }
 
 /** Called first in route(): returns true when it showed the sign-in or a lock screen instead. */

@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.30';
+const WEB_VERSION = '4.31';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -2061,7 +2061,8 @@ async function refreshContent() {
   syncBusy = true; syncAt = Date.now(); clearTimeout(syncFade); setSync('updating');
   const before = String(acc.get('contentStamp', '')), t0 = Date.now();
   const work = (async () => {
-    await accessCheck();
+    await recheckAccess();
+    if (accessState !== 'open') return;                           // switched off / removed: the app is now locked
     if (acc.get('lastOk', 0) < t0) throw new Error('no answer');   // the server did not answer
     const after = String(acc.get('contentStamp', ''));
     if (ACCESS.privateContent && after !== before) {
