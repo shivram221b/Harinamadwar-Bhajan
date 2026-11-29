@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.33';
+const WEB_VERSION = '4.34';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -608,10 +608,10 @@ async function showSong(pos, keepTab, keepScroll) {
   const parts = splitSummary(t ? t.body : s.lyrics);
   let lyrics = nb(esc(parts[0]));
   const summary = parts[1] || splitSummary(s.lyrics)[1];
-  if (book.id === 'bhs' && !t && lang !== 'sa') {
-    // Book 4: Devanagari and Tamil (29 Nov); English and Kannada follow in later batches
+  if (book.id === 'bhs' && !t && lang !== 'sa' && lang !== 'en') {
+    // Book 4: English, Tamil and Devanagari (29 Nov); Kannada follows in the next batch
     const name = LANGS.find(l => l.code === lang).name;
-    lyrics = `<span class="note">(${name} lyrics are coming soon – showing the Devanagari.)</span>\n\n` + lyrics;
+    lyrics = `<span class="note">(${name} lyrics are coming soon – showing English.)</span>\n\n` + lyrics;
   } else if (!t && lang !== 'en') {
     const name = LANGS.find(l => l.code === lang).name;
     lyrics = `<span class="note">(${name} text is not given in the book for this song – showing English.)</span>\n\n` + lyrics;
@@ -2130,7 +2130,7 @@ function bhsFilterBar(cat, n) {
     opts(k).map(([v, c]) => `<option value="${esc(v)}"${bhsF[k] === v ? ' selected' : ''}>${esc(v)} (${c})</option>`).join('') + '</select></label>';
   return `<li class="ix-bf"><div class="bf-grid">${BHS_F.map(sel).join('')}</div>` +
     `<div class="bf-meta">${n} ${n === 1 ? 'kirtan' : 'kirtans'}${bhsOn() ? ' · <button class="bf-clear" type="button">Clear filters</button>' : ''}` +
-    ` · lyrics in Devanagari and Tamil (English and Kannada to follow)</div></li>`;
+    ` · lyrics in English, Tamil and Devanagari (Kannada to follow)</div></li>`;
 }
 $('song-list').addEventListener('change', e => {
   const k = e.target && e.target.dataset && e.target.dataset.bf; if (!k) return;
