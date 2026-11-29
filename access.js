@@ -162,6 +162,7 @@ async function doLogin() {
 /** Back into the app: home, then the one-time welcome if this person has not seen it yet. */
 function afterUnlock() {
   route();
+  if (typeof refreshContent === 'function') setTimeout(refreshContent, 1500);   // SCRUM-114
   if (!store.get('interestsDone', false)) go('#welcome');
   else if (!prefs.setupDone) go('#settings');
 }

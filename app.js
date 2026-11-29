@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.29';
+const WEB_VERSION = '4.30';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -1097,7 +1097,7 @@ async function start() {
   if (!location.hash) splash();
   await accessStart();
   route();
-  setTimeout(checkUpdates, 2500);   // SCRUM-103
+  setTimeout(refreshContent, 1500);   // SCRUM-103 + SCRUM-114: check for new content, with the status beside the greeting
   if (accessState !== 'open') return;   // sign in first; welcome comes after
   if (!store.get('interestsDone', false)) go('#welcome');
   else if (!prefs.setupDone) go('#settings');
@@ -2042,3 +2042,50 @@ brandBars();
 start();
 
 applyLang();   // SCRUM-74: the whole app in the chosen language
+
+// SCRUM-114: content status beside "Hari Om, name" (English only) + a refresh button that updates without reopening the app
+function setSync(state) {
+  const b = $('home-sync'), t = $('home-sync-t'); if (!b || !t) return;
+  t.textContent = { updating: 'Updating content…', updated: 'Content updated', failed: 'Content not updated', offline: 'Offline content' }[state] || '';
+  t.className = 'hb3-st' + (state === 'updated' ? ' ok' : state === 'failed' ? ' warn' : '');
+  b.classList.toggle('spin', state === 'updating');
+}
+window.setSync = setSync;
+function forgetLoaded() { for (const o of [files, loaded, texts, audioMaps, headCache]) for (const k of Object.keys(o)) delete o[k]; }
+let syncBusy = false, syncFade = 0, syncAt = 0;
+async function refreshContent() {
+  if (!accessOn()) { checkUpdates(); return; }
+  if (accessState !== 'open') { setSync(''); return; }
+  if (!navigator.onLine) { setSync('offline'); return; }
+  if (syncBusy) return;
+  syncBusy = true; syncAt = Date.now(); clearTimeout(syncFade); setSync('updating');
+  const before = String(acc.get('contentStamp', '')), t0 = Date.now();
+  const work = (async () => {
+    await accessCheck();
+    if (acc.get('lastOk', 0) < t0) throw new Error('no answer');   // the server did not answer
+    const after = String(acc.get('contentStamp', ''));
+    if (ACCESS.privateContent && after !== before) {
+      forgetLoaded();
+      // bring every song/meaning file this phone already keeps up to date (files never opened are fetched when first opened)
+      let c = null; try { c = await caches.open(PRIV); } catch (e) { }
+      const keep = [];
+      if (c) for (const r of await c.keys()) { const m = r.url.split('/__private__/')[1]; if (m) keep.push(decodeURIComponent(m)); }
+      for (const b of ['', 'ashtapathy/', 'prabandham/']) if (!keep.includes(b + 'manifest.txt')) keep.push(b + 'manifest.txt');
+      await Promise.all(keep.map(f => privateFile(f)));
+    }
+    delete files['community/events.txt'];
+    await fetchText('community/events.txt').catch(() => { });
+    await checkUpdates();
+    if (after !== before && !location.hash) route();
+  })();
+  try {
+    await Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))]);
+    setSync('updated'); syncFade = setTimeout(() => setSync(''), 5000);
+  } catch (e) { setSync(navigator.onLine ? 'failed' : 'offline'); }
+  finally { syncBusy = false; }
+}
+window.refreshContent = refreshContent;
+$('home-sync').addEventListener('click', () => { if (!syncBusy) refreshContent(); });
+window.addEventListener('offline', () => { if (accessOn()) setSync('offline'); });
+window.addEventListener('online', () => setTimeout(refreshContent, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - syncAt > 60000) refreshContent(); });
