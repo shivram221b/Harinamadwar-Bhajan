@@ -3,12 +3,13 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.31';
+const WEB_VERSION = '4.32';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
   ashta: { id: 'ashta', base: 'ashtapathy/', hash: '#ashta/', title: 'Śrī Gīta Govindam', search: 'Search: aṣṭapadi no. or title', unit: 'aṣṭapadis' },
   ndp: { id: 'ndp', base: 'prabandham/', hash: '#ndp/', title: 'Naalaayira Divya Prabandham', search: 'Search: pāsuram no. or words', unit: 'pāsurams' },
+  bhs: { id: 'bhs', base: 'bhajan/', hash: '#bhs/', title: 'Bhajan Songs', search: 'Search: kirtan no. or title', unit: 'kirtans' },   // Book 4 (GOD Master, with permission)
 };
 // the Prabandham's name follows the chosen language
 const bookTitle = id => (id === 'ndp' ? NDP_BOOK[ndpLang()][0] : T(id)[0]);
@@ -234,6 +235,8 @@ async function renderIndex(filter) {
   const ul = $('song-list');
   if (indexBook === 'ndp' && !q) { renderNdpTree(t, am); return; }
   const heads = lang === 'en' ? null : await loadHeads(lyricsFile(lang));
+  const bhs = indexBook === 'bhs', cat = bhs ? await bhsCatalogue() : null;
+  const fOK = s => { if (!bhs) return true; const c = cat.get(s.number); if (!c) return !bhsOn(); for (const k of BHS_F) if (bhsF[k] && c[k] !== bhsF[k]) return false; return true; };
   const titleOf = s => { const x = t && t.get(s.number); return x && x.title ? x.title : s.displayTitle; };
   const subOf = s => { const x = t && t.get(s.number); return lang === 'en' ? s.displayRaga : (x && x.raga && !/^\S+\s+[\d-]+$/.test(x.raga) ? x.raga : ''); };
   const chapName = it => {
@@ -251,6 +254,7 @@ async function renderIndex(filter) {
     }
     if (!g) { g = { it: { key: '## 0', num: '0', heading: '' }, items: [] }; groups.push(g); }
     const s = it.song;
+    if (!fOK(s)) continue;
     if (q) {
       const tr2 = t && t.get(s.number);
       const hay = norm([s.number, s.title, s.displayTitle, tr2 ? tr2.title : '', s.chapter].join(' '));
@@ -262,10 +266,11 @@ async function renderIndex(filter) {
   const nSongs = groups.reduce((n, x) => n + x.items.filter(i => i.s).length, 0);
   const out = [];
   const ashta = indexBook === 'ashta';
+  if (bhs) out.push(bhsFilterBar(cat, nSongs));
   if (!q) {
     const nCh = groups.filter(x => x.it.num !== '0').length;
     const meta = ashta ? `${nCh} ${ixT('ashtaOf')}${am.size ? ` · ${am.size} ${ixT('recs')}` : ''}` : `${nCh} ${ixT('ch')} · ${nSongs} ${ixT('songs')}${am.size ? ` · ${am.size} ${ixT('rec')}` : ''}`;
-    out.push(`<li class="ix-meta">${esc(meta)}</li>`);
+    if (!bhs) out.push(`<li class="ix-meta">${esc(meta)}</li>`);
     const chips = shownGroups.map((x, gi) => {
       const label = ashta ? (x.it.num === '0' ? chapName(x.it) : ixT('ashta') + ' ' + x.it.num) : (x.it.num === '0' ? chapName(x.it) : x.it.num + ' · ' + short(chapName(x.it).split(' by ')[0], 26));
       return `<button class="ix-chip" data-ix-jump="${gi}">${esc(label)}</button>`;
@@ -603,7 +608,11 @@ async function showSong(pos, keepTab, keepScroll) {
   const parts = splitSummary(t ? t.body : s.lyrics);
   let lyrics = nb(esc(parts[0]));
   const summary = parts[1] || splitSummary(s.lyrics)[1];
-  if (!t && lang !== 'en') {
+  if (book.id === 'bhs' && !t && lang !== 'sa') {
+    // Book 4: Devanagari first (Shiv, 29 Nov); Tamil, English and Kannada follow in later batches
+    const name = LANGS.find(l => l.code === lang).name;
+    lyrics = `<span class="note">(${name} lyrics are coming soon – showing the Devanagari.)</span>\n\n` + lyrics;
+  } else if (!t && lang !== 'en') {
     const name = LANGS.find(l => l.code === lang).name;
     lyrics = `<span class="note">(${name} text is not given in the book for this song – showing English.)</span>\n\n` + lyrics;
   }
@@ -1085,7 +1094,7 @@ function seenContent(key, value) {
 }
 window.seenContent = seenContent;
 async function checkUpdates() {
-  for (const b of ['', 'ashtapathy/', 'prabandham/']) {
+  for (const b of ['', 'ashtapathy/', 'prabandham/', 'bhajan/']) {
     try { const t = accessOn() && ACCESS.privateContent ? await fetchText(b + 'manifest.txt') : await fetch(b + 'manifest.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : ''); const v = (t.match(/version=(\d+)/) || [])[1]; if (v) seenContent('man.' + (b || 'dns/'), v); } catch (e) { }
   }
   adminRecordings();
@@ -1219,6 +1228,7 @@ const UI = {
   tagline: { en: 'A doorway to the Lord’s Name', ta: 'இறைவன் திருநாமத்திற்கு ஒரு வாசல்', kn: 'ಭಗವಂತನ ನಾಮಕ್ಕೆ ಒಂದು ಬಾಗಿಲು', sa: 'भगवन्नाम्नः द्वारम्' },
   choose:  { en: 'CHOOSE A BOOK', ta: 'ஒரு நூலைத் தேர்ந்தெடுங்கள்', kn: 'ಒಂದು ಪುಸ್ತಕವನ್ನು ಆರಿಸಿ', sa: 'ग्रन्थं चिनुत' },
   dns:     { en: ['Divya Nama Sankeertanam', 'Bhajans of many saints'], ta: ['திவ்ய நாம ஸங்கீர்த்தனம்', 'பல மகான்களின் பஜனைகள்'], kn: ['ದಿವ್ಯ ನಾಮ ಸಂಕೀರ್ತನಂ', 'ಅನೇಕ ಸಂತರ ಭಜನೆಗಳು'], sa: ['दिव्यनामसङ्कीर्तनम्', 'बहूनां सन्तानां भजनानि'] },
+  bhs:     { en: ['Bhajan Songs', 'Nāmāvaḷi, Abhang, Ślokam and more'], ta: ['பஜன் பாடல்கள்', 'நாமாவளி, அபங்க், ஶ்லோகம் மற்றும் பல'], kn: ['ಭಜನ್ ಹಾಡುಗಳು', 'ನಾಮಾವಳಿ, ಅಭಂಗ್, ಶ್ಲೋಕ ಮತ್ತು ಇನ್ನಷ್ಟು'], sa: ['भजन गीतानि', 'नामावलिः, अभङ्गः, श्लोकाः इत्यादि'] },
   ashta:   { en: ['Śrī Gīta Govindam', '24 Aṣṭapadis of<br>Śrī Jayadeva'], ta: ['ஸ்ரீ கீத கோவிந்தம்', 'ஸ்ரீ ஜயதேவரின்<br>24 அஷ்டபதிகள்'], kn: ['ಶ್ರೀ ಗೀತ ಗೋವಿಂದಂ', 'ಶ್ರೀ ಜಯದೇವರ<br>24 ಅಷ್ಟಪದಿಗಳು'], sa: ['श्रीगीतगोविन्दम्', 'श्रीजयदेवस्य<br>२४ अष्टपद्यः'] },
   cont:    { en: 'Continue where you left off', ta: 'விட்ட இடத்திலிருந்து தொடருங்கள்', kn: 'ನಿಲ್ಲಿಸಿದಲ್ಲಿಂದ ಮುಂದುವರಿಸಿ', sa: 'यत्र विरतं ततः अनुवर्तताम्' },
   diary:   { en: 'Upcoming<br>Satsangs', ta: 'வரவிருக்கும்<br>சத்சங்கங்கள்', kn: 'ಮುಂಬರುವ<br>ಸತ್ಸಂಗಗಳು', sa: 'आगामिनः<br>सत्सङ्गाः' },
@@ -1237,7 +1247,7 @@ const UI = {
 };
 // SCRUM-94 (Shiv, 21 Nov 2026): buttons, labels and headings stay in English in every language; only the books'
 // own names and the tagline follow the chosen language (lyrics, meanings and thoughts come from their own files)
-const T_CONTENT = new Set(['dns', 'ashta', 'tagline']);
+const T_CONTENT = new Set(['dns', 'ashta', 'bhs', 'tagline']);
 const T = k => { const v = UI[k]; return v ? (T_CONTENT.has(k) ? (v[prefs.lang] || v.en) : v.en) : k; };
 // ---------- SCRUM-74: every screen in the chosen language ----------
 // Exact English phrase → [Tamil, Kannada, Sanskrit]. Text on screen that matches is shown in the chosen language;
@@ -1642,7 +1652,8 @@ async function showHome() {
   out.push(`<section class="h3-sec">${band('book', T('choose'))}<div class="h3-body"><div class="h3-books">` +
     `<button class="h3-arch" data-go="#book/dns">${goldBadge('cymbals', 'big')}<b>${T('dns')[0]}</b><span>${T('dns')[1].replace('<br>', ' ')}</span></button>` +
     `<button class="h3-arch" data-go="#book/ashta">${goldBadge('flute', 'big')}<b>${T('ashta')[0]}</b><span>${T('ashta')[1].replace('<br>', ' ')}</span></button></div>` +
-    `<button class="h3-wide" data-go="#book/ndp">${goldBadge('palmleaf')}<span class="h3-t"><b>${NDP_BOOK[ndpLang()][0]}</b><span>${NDP_BOOK[ndpLang()][1]}</span></span></button></div></section>`);
+    `<button class="h3-wide" data-go="#book/ndp">${goldBadge('palmleaf')}<span class="h3-t"><b>${NDP_BOOK[ndpLang()][0]}</b><span>${NDP_BOOK[ndpLang()][1]}</span></span></button>` +
+    `<button class="h3-wide" data-go="#book/bhs">${goldBadge('music')}<span class="h3-t"><b>${T('bhs')[0]}</b><span>${T('bhs')[1]}</span></span></button></div></section>`);
   if (tf.length) {
     const t = tf[0];
     out.push(`<section class="h3-sec">${band('lotus', T('tfd'), `<span class="h3-num">TFD ${esc(t.number)}</span>`)}<div class="h3-body">` +
@@ -2071,7 +2082,7 @@ async function refreshContent() {
       let c = null; try { c = await caches.open(PRIV); } catch (e) { }
       const keep = [];
       if (c) for (const r of await c.keys()) { const m = r.url.split('/__private__/')[1]; if (m) keep.push(decodeURIComponent(m)); }
-      for (const b of ['', 'ashtapathy/', 'prabandham/']) if (!keep.includes(b + 'manifest.txt')) keep.push(b + 'manifest.txt');
+      for (const b of ['', 'ashtapathy/', 'prabandham/', 'bhajan/']) if (!keep.includes(b + 'manifest.txt')) keep.push(b + 'manifest.txt');
       await Promise.all(keep.map(f => privateFile(f)));
     }
     delete files['community/events.txt'];
@@ -2090,3 +2101,42 @@ $('home-sync').addEventListener('click', () => { if (!syncBusy) refreshContent()
 window.addEventListener('offline', () => { if (accessOn()) setSync('offline'); });
 window.addEventListener('online', () => setTimeout(refreshContent, 1500));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - syncAt > 60000) refreshContent(); });
+
+// ---------- Book 4 "Bhajan Songs": catalogue filters (composer, deity, rāgam, language) ----------
+const BHS_F = ['composer', 'deity', 'ragam', 'lang'];
+const BHS_L = { composer: 'Composer', deity: 'Deity', ragam: 'Rāgam', lang: 'Language' };
+const bhsF = { composer: '', deity: '', ragam: '', lang: '' };
+const bhsOn = () => BHS_F.some(k => bhsF[k]);
+let bhsCat = null;
+function bhsCatalogue() {
+  if (!bhsCat) bhsCat = fetchText('bhajan/catalogue.txt').then(t => {
+    const m = new Map();
+    for (const line of t.split('\n')) {
+      if (!line || line.startsWith('#')) continue;
+      const [no, composer, deity, ragam, lang, secs] = line.split('|');
+      m.set(no, { composer: composer || '', deity: deity || '', ragam: ragam || '', lang: lang || '', secs: (secs || '').split(';') });
+    }
+    return m;
+  }).catch(e => { bhsCat = null; return new Map(); });
+  return bhsCat;
+}
+function bhsFilterBar(cat, n) {
+  const opts = k => {
+    const c = new Map();
+    for (const v of cat.values()) if (v[k]) c.set(v[k], (c.get(v[k]) || 0) + 1);
+    return [...c.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  };
+  const sel = k => `<label class="bf"><span>${BHS_L[k]}</span><select data-bf="${k}"><option value="">All</option>` +
+    opts(k).map(([v, c]) => `<option value="${esc(v)}"${bhsF[k] === v ? ' selected' : ''}>${esc(v)} (${c})</option>`).join('') + '</select></label>';
+  return `<li class="ix-bf"><div class="bf-grid">${BHS_F.map(sel).join('')}</div>` +
+    `<div class="bf-meta">${n} ${n === 1 ? 'kirtan' : 'kirtans'}${bhsOn() ? ' · <button class="bf-clear" type="button">Clear filters</button>' : ''}` +
+    ` · lyrics in Devanagari (Tamil, English and Kannada to follow)</div></li>`;
+}
+$('song-list').addEventListener('change', e => {
+  const k = e.target && e.target.dataset && e.target.dataset.bf; if (!k) return;
+  bhsF[k] = e.target.value; renderIndex($('search-input').value || '');
+});
+$('song-list').addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('.bf-clear')) return;
+  for (const k of BHS_F) bhsF[k] = ''; renderIndex($('search-input').value || '');
+});
