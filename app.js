@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.35';
+const WEB_VERSION = '4.36';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -83,6 +83,7 @@ function parseSongs(txt) {
       number: part(header, 0), title: part(header, 1), raga: part(header, 2), page,
       lyrics: body.join('\n').trim(), chapter,
       displayTitle: part(header, 4) || part(header, 1), displayRaga: part(header, 5) || part(header, 2),
+      bookNo: part(header, 6),   // Bhajan Songs: book's number – never shown; only to convert old favourites/links
       pos: s.length, ayiram, workNo, decade, decadeName,
     };
     s.push(song); idx.push({ type: 'song', song });
@@ -619,7 +620,9 @@ async function showSong(pos, keepTab, keepScroll) {
   $('song-title').textContent = title;
   $('song-meta').dataset.raga = raga || (t ? s.displayTitle : '');
   $('song-meta').textContent = $('song-meta').dataset.raga;
-  $('crumb').textContent = s.number + '  ·  ' + (cur + 1) + ({ en: ' of ', ta: ' / ', kn: ' / ', sa: ' / ' }[prefs.lang] || ' of ') + songs.length;
+  const ofW = { en: ' of ', ta: ' / ', kn: ' / ', sa: ' / ' }[prefs.lang] || ' of ';
+  // Bhajan Songs: our number is the position, so just "809 of 1379" (Shiv: no book number on screen)
+  $('crumb').textContent = s.bookNo ? s.number + ofW + songs.length : s.number + '  ·  ' + (cur + 1) + ofW + songs.length;
   $('lyrics').innerHTML = lyrics;
   $('audio-lyrics').innerHTML = lyrics;
   // Record with sruti is on hold: the button stays hidden
@@ -896,7 +899,11 @@ async function showIndex(id, fromSong) {
 
 async function showSongRoute(id, number) {
   try { await useBook(id); } catch (e) { toast('Could not load. Please check the internet.'); return; }
-  const s = songs.find(x => x.number === number);
+  let s = songs.find(x => x.number === number);
+  if (!s && id === 'bhs') {   // an old link with the book's number (before 29 Nov renumbering)
+    const o = songs.find(x => x.bookNo === number);
+    if (o) { replaceHash(BOOKS.bhs.hash + o.number); return route(); }
+  }
   if (!s) { replaceHash('#book/' + id); return route(); }
   if (indexBook !== id) { indexBook = null; }
   const wasSong = !$('v-song').classList.contains('hidden');
@@ -1489,7 +1496,7 @@ async function pracSong(r) {
       const tm = texts[f] || (texts[f] = parseBlocks(await fetchText(f).catch(() => '')));
       const tt = tm.get(number); if (tt && tt.title) title = tt.title;
     }
-    return { ref: r, id, number, title, sub: id === 'dns' ? s.number + ' · ' + (s.displayRaga || s.chapter) : (id === 'ashta' ? T('ashtapadi') : T('pasuram')) + s.number + (s.displayRaga ? ' · ' + s.displayRaga : ''), hash: BOOKS[id].hash + number };
+    return { ref: r, id, number, title, sub: id === 'dns' ? s.number + ' · ' + (s.displayRaga || s.chapter) : (id === 'ashta' ? T('ashtapadi') : id === 'bhs' ? 'Kirtan ' : T('pasuram')) + s.number + (s.displayRaga ? ' · ' + s.displayRaga : ''), hash: BOOKS[id].hash + number };
   } catch (e) { return null; }
 }
 
@@ -1589,6 +1596,18 @@ const interest = k => store.get('interest', {})[k] !== false;
 function setInterest(k, v) { const m = store.get('interest', {}); m[k] = v; store.set('interest', m); }
 const favKey = (b, n) => b + '|' + n;
 const favList = () => store.get('favs', []);
+// 29 Nov 2026: Bhajan Songs moved from the book's numbers to our own 1..N – convert saved favourites and 'last' once
+setTimeout(async () => { try {
+  if (store.get('bhsRenum')) return;
+  const favs = favList(), last = store.get('last', null);
+  if (!favs.some(f => f.book === 'bhs') && !(last && last.book === 'bhs')) { store.set('bhsRenum', 1); return; }
+  const songsB = (await loadBook('bhs')).songs;
+  if (!songsB.length || !songsB[0].bookNo) return;   // new content not here yet – try at next start
+  const m = new Map(songsB.map(x => [x.bookNo, x.number]));
+  store.set('favs', favs.map(f => f.book === 'bhs' && m.has(f.number) ? Object.assign({}, f, { number: m.get(f.number) }) : f));
+  if (last && last.book === 'bhs' && m.has(last.number)) store.set('last', Object.assign({}, last, { number: m.get(last.number) }));
+  store.set('bhsRenum', 1);
+} catch (e) {} }, 4000);
 const isFav = (b, n) => favList().some(f => favKey(f.book, f.number) === favKey(b, n));
 function toggleFav(b, s) {
   let l = favList();
