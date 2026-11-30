@@ -84,8 +84,20 @@ async function accessCheck() {
       acc.set('status', r.status); acc.set('name', r.name || acc.get('name', ''));
       acc.set('offlineDays', r.offline_days || 30); acc.set('lastOk', Date.now());
     }
+    if (r.status === 'removed' || r.status === 'ended') acc.set('admin', false);
+    else checkAdmin();
   } catch (e) { /* offline or server busy: keep the last answer */ }
 }
+
+// 30 Nov (Shiv): the Admin link in Settings shows only for the registered admins – the server says yes when this
+// device's student number is an admin's number (admin page › Settings › Admins). The admin page still asks for
+// the admin's Google sign-in, so the link alone opens nothing for anyone else.
+async function checkAdmin() {
+  try { const r = await rpc('app_is_admin', { p_device_key: deviceKey(), p_token: acc.get('token', '') }); acc.set('admin', !!(r && r.admin));
+    const row = document.getElementById('admin-row'); if (row) row.classList.toggle('hidden', !isAdminDevice()); }
+  catch (e) { /* offline, or the server function is not there yet: keep the last answer */ }
+}
+function isAdminDevice() { return accessOn() && !!acc.get('token', '') && acc.get('admin', false) === true; }
 
 async function accessStart() {
   if (!accessOn()) return;

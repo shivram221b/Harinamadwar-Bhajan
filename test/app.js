@@ -806,6 +806,7 @@ function openSettings() {
   paintLangBars();
   $('sw-screen').checked = prefs.screenOn;
   $('sw-night').checked = prefs.night;
+  $('admin-row').classList.toggle('hidden', !(typeof isAdminDevice === 'function' && isAdminDevice()));   // 30 Nov: only the registered admins
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('install-h').classList.toggle('hidden', standalone);
   if (/Android/i.test(navigator.userAgent)) $('install-text').innerHTML = 'In <b>Chrome</b>, tap the <b>three dots ⋮</b> at the top right, then <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>. The app then opens from its own icon and works without internet after the first visit (audio needs internet).';
@@ -1398,7 +1399,7 @@ const i18nKey = s => s.replace(/[\s ]+/g, ' ').trim();
 const TR_KEEP = new Set(['A doorway to the Lord’s Name', 'Divya Nama Sankeertanam', 'Śrī Gīta Govindam', '24 Aṣṭapadis of Śrī Jayadeva',
   'Bhajans of many saints', '4000 pāsurams of the Āzhvārs', 'The life and story of the saint who composed this song will be added here.',
   'Continue', 'Your phone number', 'Invite code', 'Welcome to Harinamadwar', 'Enter the code you received on WhatsApp',
-  'No code? Ask your satsang admin.', 'I understand', 'For our class only', 'Tick a song when you can sing it. Only you see this.',
+  'No code? Ask your satsang admin.', 'I understand', 'For our class only',   // 30 Nov: the Learn hint "Tick a song…" stays in English (rule 18)
   'All of this week’s songs. Wonderful!', 'Contents updated', 'Message from Shri Janakiraman (Jani)', 'About this week’s songs',
   'Tap a song to open it. Tap the heart to remove it.', 'No satsangs announced yet. Please check again soon.',
   'How did this thought touch you?', 'New thoughts will appear here as they are shared.', 'The meaning of this song will be added soon.',
