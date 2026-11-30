@@ -3,13 +3,13 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.38';
+const WEB_VERSION = '4.39';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
   ashta: { id: 'ashta', base: 'ashtapathy/', hash: '#ashta/', title: 'Śrī Gīta Govindam', search: 'Search: aṣṭapadi no. or title', unit: 'aṣṭapadis' },
   ndp: { id: 'ndp', base: 'prabandham/', hash: '#ndp/', title: 'Naalaayira Divya Prabandham', search: 'Search: pāsuram no. or words', unit: 'pāsurams' },
-  bhs: { id: 'bhs', base: 'bhajan/', hash: '#bhs/', title: 'Other Bhajans', search: 'Search: kirtan no. or title', unit: 'kirtans' },   // Book 4 (GOD Master, with permission)
+  bhs: { id: 'bhs', base: 'bhajan/', hash: '#bhs/', title: 'Other Bhajan Songs', search: 'Search: kirtan no. or title', unit: 'kirtans' },   // Book 4 (GOD Master, with permission)
 };
 // the Prabandham's name follows the chosen language
 const bookTitle = id => (id === 'ndp' ? NDP_BOOK[ndpLang()][0] : T(id)[0]);
@@ -1235,7 +1235,7 @@ const UI = {
   tagline: { en: 'A doorway to the Lord’s Name', ta: 'இறைவன் திருநாமத்திற்கு ஒரு வாசல்', kn: 'ಭಗವಂತನ ನಾಮಕ್ಕೆ ಒಂದು ಬಾಗಿಲು', sa: 'भगवन्नाम्नः द्वारम्' },
   choose:  { en: 'CHOOSE A BOOK', ta: 'ஒரு நூலைத் தேர்ந்தெடுங்கள்', kn: 'ಒಂದು ಪುಸ್ತಕವನ್ನು ಆರಿಸಿ', sa: 'ग्रन्थं चिनुत' },
   dns:     { en: ['Divya Nama Sankeertanam', 'Bhajans of many saints'], ta: ['திவ்ய நாம ஸங்கீர்த்தனம்', 'பல மகான்களின் பஜனைகள்'], kn: ['ದಿವ್ಯ ನಾಮ ಸಂಕೀರ್ತನಂ', 'ಅನೇಕ ಸಂತರ ಭಜನೆಗಳು'], sa: ['दिव्यनामसङ्कीर्तनम्', 'बहूनां सन्तानां भजनानि'] },
-  bhs:     { en: ['Other Bhajans', 'Nāmāvaḷi, Abhang, Ślokam and more'], ta: ['பிற பஜனைகள்', 'நாமாவளி, அபங்க், ஶ்லோகம் மற்றும் பல'], kn: ['ಇತರ ಭಜನೆಗಳು', 'ನಾಮಾವಳಿ, ಅಭಂಗ್, ಶ್ಲೋಕ ಮತ್ತು ಇನ್ನಷ್ಟು'], sa: ['अन्यानि भजनानि', 'नामावलिः, अभङ्गः, श्लोकाः इत्यादि'] },
+  bhs:     { en: ['Other Bhajan Songs', 'Nāmāvaḷi, Abhang, Ślokam and more'], ta: ['பிற பஜனைப் பாடல்கள்', 'நாமாவளி, அபங்க், ஶ்லோகம் மற்றும் பல'], kn: ['ಇತರ ಭಜನೆ ಹಾಡುಗಳು', 'ನಾಮಾವಳಿ, ಅಭಂಗ್, ಶ್ಲೋಕ ಮತ್ತು ಇನ್ನಷ್ಟು'], sa: ['अन्यानि भजनगीतानि', 'नामावलिः, अभङ्गः, श्लोकाः इत्यादि'] },
   ashta:   { en: ['Śrī Gīta Govindam', '24 Aṣṭapadis of<br>Śrī Jayadeva'], ta: ['ஸ்ரீ கீத கோவிந்தம்', 'ஸ்ரீ ஜயதேவரின்<br>24 அஷ்டபதிகள்'], kn: ['ಶ್ರೀ ಗೀತ ಗೋವಿಂದಂ', 'ಶ್ರೀ ಜಯದೇವರ<br>24 ಅಷ್ಟಪದಿಗಳು'], sa: ['श्रीगीतगोविन्दम्', 'श्रीजयदेवस्य<br>२४ अष्टपद्यः'] },
   cont:    { en: 'Continue where you left off', ta: 'விட்ட இடத்திலிருந்து தொடருங்கள்', kn: 'ನಿಲ್ಲಿಸಿದಲ್ಲಿಂದ ಮುಂದುವರಿಸಿ', sa: 'यत्र विरतं ततः अनुवर्तताम्' },
   diary:   { en: 'Upcoming<br>Satsangs', ta: 'வரவிருக்கும்<br>சத்சங்கங்கள்', kn: 'ಮುಂಬರುವ<br>ಸತ್ಸಂಗಗಳು', sa: 'आगामिनः<br>सत्सङ्गाः' },
