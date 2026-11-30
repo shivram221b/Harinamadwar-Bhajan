@@ -266,6 +266,7 @@ const api = DEMO ? demoApi() : {
   admins() { return this.table('admins', { col: 'added_at', asc: true }); },
   addAdmin(e, n) { return this.rpc('admin_add_admin', { p_email: e, p_name: n }); },
   removeAdmin(e) { return this.rpc('admin_remove_admin', { p_email: e }); },
+  setAdminPhone(e, p) { return this.rpc('admin_set_admin_phone', { p_email: e, p_phone: p }); },
   dashboard() { return this.rpc('admin_dashboard'); },
   reactions() { return this.rpc('admin_reactions'); },
   recordings() { return this.table('recordings', { col: 'number', asc: true }); },
@@ -329,6 +330,7 @@ function demoApi() {
     setSetting(k, v) { set[k] = v; return wait(); },
     admins: () => wait(A.slice()),
     addAdmin(e, n) { A.push({ email: e.toLowerCase(), name: n }); return wait(); },
+    setAdminPhone(e, p) { const a = A.find(x => x.email === e); if (a) a.phone_norm = p.replace(/\D/g, '').slice(-10); return wait({ ok: true }); },
     removeAdmin(e) { if (e === 'you@gmail.com') return wait({ ok: false, error: 'self' }); A = A.filter(x => x.email !== e); return wait({ ok: true }); },
     dashboard: () => wait({ students: S.length, active: S.filter(s => s.status === 'active').length, paused: S.filter(s => s.status === 'paused').length,
       no_device: S.filter(s => !s.dev.length).length, codes_waiting: S.filter(s => s.code && !s.dev.length).length, devices: S.reduce((n, s) => n + s.dev.length, 0),
@@ -1076,7 +1078,10 @@ async function showSettings() {
     <button class="btn deep" id="sv">Save rules</button>
     <div class="lbl">ADMINS · ALL HAVE THE SAME RIGHTS</div>
     <div class="card list">${ad.map(a => `<div class="row"><span class="av">${esc((a.name || a.email)[0]).toUpperCase()}</span><span class="rt"><b>${esc(a.name || a.email)}</b><span>${esc(a.email)}</span></span>
-      <button class="btn bad small" data-ad="${esc(a.email)}">Remove</button></div>`).join('')}</div>
+      <button class="btn bad small" data-ad="${esc(a.email)}">Remove</button></div>
+      <div class="row"><input class="search" data-ph="${esc(a.email)}" type="tel" inputmode="tel" placeholder="Their mobile number" value="${esc(a.phone_norm || '')}">
+      <button class="btn line small" data-phs="${esc(a.email)}">Save</button></div>`).join('')}</div>
+    <div class="hint">The <b>Admin</b> button shows in the Harinamadwar app (Settings) only on an admin's own phone: save their mobile number here, and they sign in to the app with that number as a student.</div>
     <div class="pair"><input class="search" id="ae" type="email" placeholder="Google e-mail"><input class="search" id="an" placeholder="Name"></div>
     <button class="btn line" id="aa">+ Add admin</button>
     <a class="btn line" href="${esc(APP_BASE)}" style="text-align:center;text-decoration:none">‹ Back to the Harinamadwar app</a>
@@ -1090,6 +1095,11 @@ async function showSettings() {
     const e = document.getElementById('ae').value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) return toast('Please type their e-mail address.');
     await guard(() => api.addAdmin(e, document.getElementById('an').value.trim())); toast('Admin added'); showSettings();
   };
+  on('[data-phs]', 'click', async ev => {
+    const e = ev.currentTarget.dataset.phs, inp = [...document.querySelectorAll('[data-ph]')].find(x => x.dataset.ph === e), v = inp ? inp.value.trim() : '';
+    if (v && v.replace(/\D/g, '').length < 10) return toast('Please type the 10-digit mobile number.');
+    const r = await guard(() => api.setAdminPhone(e, v)); if (r && !r.ok) return toast('Could not save. Please try again.'); toast(v ? 'Saved' : 'Number removed'); showSettings();
+  });
   on('[data-ad]', 'click', async ev => {
     const e = ev.currentTarget.dataset.ad; if (!(await ask('Remove ' + e + ' as admin?', 'Remove admin', true))) return;
     const r = await guard(() => api.removeAdmin(e)); if (r && !r.ok) return toast(ERR[r.error]); toast('Removed'); showSettings();
