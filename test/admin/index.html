@@ -501,10 +501,12 @@ async function showStudents() {
   draw();
   on('[data-so]', 'click', e => { studentSort = e.currentTarget.dataset.so; document.querySelectorAll('[data-so]').forEach(b => b.classList.toggle('on', b.dataset.so === studentSort)); draw(); });
   on('[data-sv]', 'click', e => { studentView = e.currentTarget.dataset.sv; document.querySelectorAll('[data-sv]').forEach(b => b.classList.toggle('on', b.dataset.sv === studentView)); draw(); });
+  // 1 Dec 2026 (security check): a name typed at the weekend sign-in like =HYPERLINK(...) must not become an Excel formula
+  const safeCell = v => { const t = String(v == null ? '' : v); return /^[=@\t\r]|^[+-](?![\d\s(])/.test(t) ? "'" + t : t; };
   document.getElementById('csv').onclick = () => {
     const rows = [['Name', 'Phone', 'How they joined', 'Signed in with name + phone', 'Added on', 'Devices', 'Last opened', 'Status']].concat(sortStudents(list).filter(s => studentView === 'all' || viewOf(s) === studentView).map(s =>
       [s.name, s.phone, s.source === 'event' ? 'New – name + phone (weekend)' : (s.by_name ? 'Existing student – signed in with name + phone' : (s.weekend ? 'Existing student – opened the app this weekend' : 'Existing student')), s.signed_in_at ? new Date(s.signed_in_at).toLocaleString('en-IN') : '', s.created_at ? new Date(s.created_at).toLocaleString('en-IN') : '', s.devices, s.last_seen ? new Date(s.last_seen).toLocaleString('en-IN') : '', s.status]));
-    const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const csv = '\ufeff' + rows.map(r => r.map(v => '"' + safeCell(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'harinamadwar-people-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
   };
   document.getElementById('q').oninput = e => { filter = e.target.value; draw(); };
@@ -740,6 +742,8 @@ async function showLearnEditor(st, tabs, wire, note, live) {
     on('[data-rm]', 'click', e => { picked.splice(+e.currentTarget.dataset.rm, 1); dirty = true; draw(); });
     dragToReorder(document.getElementById('ql'), (from, to) => { const [m] = picked.splice(from, 1); picked.splice(to, 0, m); dirty = true; draw(); });
     document.getElementById('sv').onclick = async () => {
+      const mu = document.getElementById('mu').value.trim();
+      if (mu && !/^https:\/\/\S+$/.test(mu)) return toast('Please paste the Google Meet link (https://meet.google.com/…).');
       if (!(await tickedNotAdded(ps))) return;
       const ok = await guard(async () => { await api.setSetting('meet_url', document.getElementById('mu').value.trim()); await api.setSetting('practice_songs', picked.join(',')); return true; });
       if (ok) { dirty = false; ps.sel = new Set(); toast('Saved · the app shows them in this order'); draw(); }

@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.42 TEST';
+const WEB_VERSION = '4.43 TEST';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -1478,7 +1478,10 @@ async function events() {
   return out;
 }
 async function learnValue(key) {
-  for (const l of await communityLines('learn.txt')) if (l.startsWith(key + '=')) return l.slice(key.length + 1).trim();
+  for (const l of await communityLines('learn.txt')) if (l.startsWith(key + '=')) {
+    const v = l.slice(key.length + 1).trim();
+    return key === 'meet' && !/^https:\/\//.test(v) ? '' : v;   // 1 Dec 2026 (security check): only a real https link
+  }
   return '';
 }
 async function practice() { const v = await learnValue('songs'); return v ? v.split(',').map(x => x.trim()).filter(Boolean) : []; }
