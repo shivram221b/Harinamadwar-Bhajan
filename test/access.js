@@ -257,7 +257,7 @@ const PRIV = 'hgt-private';
 // 1 Dec 2026 (Shiv): QA and Live. The QA (test) app reads its own copy of the songs and meanings ("qa/...");
 // the admin page's "Publish QA → Live" copies it to the live app.
 const CONTENT_CHANNEL = 'qa/';   // QA copy of the songs and meanings
-function clearPrivate() { try { caches.delete(PRIV); } catch (e) { } }
+function clearPrivate() { try { caches.delete(PRIV); } catch (e) { } try { localStorage.removeItem('hg.otherTxt'); } catch (e) { } }
 async function privateFile(path) {
   const key = location.origin + '/__private__/' + path, stamp = String(acc.get('contentStamp', ''));
   let c = null; try { c = await caches.open(PRIV); } catch (e) { }
