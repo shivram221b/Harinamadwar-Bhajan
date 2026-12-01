@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.39';
+const WEB_VERSION = '4.41';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -534,7 +534,7 @@ function meaningHtml(text) {
   const newFmt = /(^|\n)Deeper Meaning\n/.test(text);   // 4.20: Overall Summary · Key Takeaway · Deeper Meaning (SCRUM-90)
   return text.split('\n').map(l => {
     const t = l.trim();
-    if (book.id === 'ashta') {
+    if (book.id === 'ashta' && !newFmt) {   // 4.40: Ashtapathy meanings in the new format use the same headings as the other books
       if (A_HEADS.test(t)) return `<b class="mh">${esc(t)}</b>`;
       if (/^\d+\. /.test(t)) return `<span class="vl">${esc(t)}</span>`;
       const m = t.match(A_LABEL);
@@ -806,6 +806,7 @@ function openSettings() {
   paintLangBars();
   $('sw-screen').checked = prefs.screenOn;
   $('sw-night').checked = prefs.night;
+  $('admin-row').classList.toggle('hidden', !(typeof isAdminDevice === 'function' && isAdminDevice()));   // 30 Nov: only the registered admins
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   $('install-h').classList.toggle('hidden', standalone);
   if (/Android/i.test(navigator.userAgent)) $('install-text').innerHTML = 'In <b>Chrome</b>, tap the <b>three dots ⋮</b> at the top right, then <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Add</b>. The app then opens from its own icon and works without internet after the first visit (audio needs internet).';
@@ -1398,7 +1399,7 @@ const i18nKey = s => s.replace(/[\s ]+/g, ' ').trim();
 const TR_KEEP = new Set(['A doorway to the Lord’s Name', 'Divya Nama Sankeertanam', 'Śrī Gīta Govindam', '24 Aṣṭapadis of Śrī Jayadeva',
   'Bhajans of many saints', '4000 pāsurams of the Āzhvārs', 'The life and story of the saint who composed this song will be added here.',
   'Continue', 'Your phone number', 'Invite code', 'Welcome to Harinamadwar', 'Enter the code you received on WhatsApp',
-  'No code? Ask your satsang admin.', 'I understand', 'For our class only', 'Tick a song when you can sing it. Only you see this.',
+  'No code? Ask your satsang admin.', 'I understand', 'For our class only',   // 30 Nov: the Learn hint "Tick a song…" stays in English (rule 18)
   'All of this week’s songs. Wonderful!', 'Contents updated', 'Message from Shri Janakiraman (Jani)', 'About this week’s songs',
   'Tap a song to open it. Tap the heart to remove it.', 'No satsangs announced yet. Please check again soon.',
   'How did this thought touch you?', 'New thoughts will appear here as they are shared.', 'The meaning of this song will be added soon.',
@@ -1608,6 +1609,21 @@ setTimeout(async () => { try {
   if (last && last.book === 'bhs' && m.has(last.number)) store.set('last', Object.assign({}, last, { number: m.get(last.number) }));
   store.set('bhsRenum', 1);
 } catch (e) {} }, 4000);
+// 1 Dec 2026: the Divya Nama book got new sections 20–24 (and Ayyappan at 30), so the old 20–26 are now 25–32.
+// Once the new book is here, favourites, Learn ticks and 'continue where you left off' move to the new numbers (once).
+const dnsRenum = n => { const m = /^(2[0-6])((?:\.\d+)+)$/.exec(n || ''); return m ? [25, 26, 27, 28, 29, 31, 32][+m[1] - 20] + m[2] : n; };
+setTimeout(async () => { try {
+  if (store.get('dnsRenum1')) return;
+  const songsD = (await loadBook('dns')).songs;
+  if (!songsD.some(s => s.number === '32.1')) return;   // the new book is not here yet – try at next start
+  store.set('favs', favList().map(f => f.book === 'dns' ? Object.assign({}, f, { number: dnsRenum(f.number) }) : f));
+  const last = store.get('last', null);
+  if (last && last.book === 'dns') store.set('last', Object.assign({}, last, { number: dnsRenum(last.number) }));
+  const l = store.get('learnt', {}), l2 = {};
+  for (const k of Object.keys(l)) l2[dnsRenum(k)] = l[k];
+  store.set('learnt', l2);
+  store.set('dnsRenum1', 1);
+} catch (e) {} }, 4500);
 const isFav = (b, n) => favList().some(f => favKey(f.book, f.number) === favKey(b, n));
 function toggleFav(b, s) {
   let l = favList();

@@ -134,7 +134,11 @@ function showLogin() {
   const msg = acc.get('message', '');
   $('lg-msg').textContent = msg; $('lg-msg').classList.toggle('hidden', !msg);
   $('lg-err').textContent = '';
-  // 4.40 (Shiv, 30 Nov): one sign-in for everyone, the same as Android – mobile number + the invite code from the admin
+  // 4.40 (Shiv, 30 Nov): students sign in with mobile number + invite code, the same as Android.
+  // 4.41 (1 Dec): while the admin has the weekend link on, visitors can still sign in with name + phone (the server refuses when it is off).
+  $('lg-weekend').onclick = () => { const w = $('lg-namebox').classList.toggle('hidden') === false;
+    $('lg-codebox').classList.toggle('hidden', w); $('lg-err').textContent = '';
+    $('lg-weekend').textContent = w ? 'I have an invite code' : 'Weekend visitor? Sign in with your name'; };
 }
 const LOGIN_ERR = {
   wrong: 'The phone number or code does not match. Please check both and try again.',
@@ -150,8 +154,8 @@ const LOGIN_ERR = {
   closed: 'Thank you for joining us! The Harinamadwar preview has ended. We will let you know when the app opens again. 🙏',
 };
 async function doLogin() {
-  const withCode = true;   // 4.40: invite code only (the weekend name + phone sign-in is over)
-  const name = '', phone = $('lg-phone').value.trim(), code = $('lg-code').value.trim();
+  const withCode = !$('lg-codebox').classList.contains('hidden');
+  const name = $('lg-name').value.trim().replace(/\s+/g, ' '), phone = $('lg-phone').value.trim(), code = $('lg-code').value.trim();
   const digits = phone.replace(/\D/g, '');
   if (withCode) {
     if (digits.length < 10 || code.replace(/[^A-Za-z0-9]/g, '').length < 4) { $('lg-err').textContent = LOGIN_ERR.missing; return; }
@@ -244,13 +248,16 @@ function communityFile(name) {
 // Songs and meanings: fetched from the private store and kept on this phone for offline use.
 // The stored copy is refreshed when the server says the content changed, and wiped when access ends.
 const PRIV = 'hgt-private';
+// 1 Dec 2026 (Shiv): QA and Live. The QA (test) app reads its own copy of the songs and meanings ("qa/...");
+// the admin page's "Publish QA → Live" copies it to the live app.
+const CONTENT_CHANNEL = 'qa/';   // QA copy of the songs and meanings
 function clearPrivate() { try { caches.delete(PRIV); } catch (e) { } }
 async function privateFile(path) {
   const key = location.origin + '/__private__/' + path, stamp = String(acc.get('contentStamp', ''));
   let c = null; try { c = await caches.open(PRIV); } catch (e) { }
   if (c && stamp) { const hit = await c.match(key); if (hit && hit.headers.get('x-stamp') === stamp) return hit.text(); }
   try {
-    const t = await rpc('app_content', { p_device_key: deviceKey(), p_token: acc.get('token', ''), p_path: path });
+    const t = await rpc('app_content', { p_device_key: deviceKey(), p_token: acc.get('token', ''), p_path: CONTENT_CHANNEL + path });
     if (typeof t !== 'string') throw new Error('no ' + path);
     if (c) c.put(key, new Response(t, { headers: { 'content-type': 'text/plain; charset=utf-8', 'x-stamp': stamp } })).catch(() => { });
     return t;

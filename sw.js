@@ -1,7 +1,7 @@
 /* Offline support: the app itself is kept on the phone; song and meaning files are
  * always fetched fresh when there is internet, and the last copy is used when there isn't.
  * Audio is streamed and not stored. */
-const SHELL = 'hg-shell-v49s';
+const SHELL = 'hg-shell-v51s';
 const DATA = 'hg-data';
 const SHELL_FILES = ['./', 'index.html', 'style.css', 'app.js', 'access.js', 'sruti.html', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
@@ -31,6 +31,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;   // sign-in server and YouTube go straight to the network
   if (url.pathname.includes('/admin/')) return;   // the admin screens always come fresh from the network
+  if (url.pathname.includes('/test/')) return;   // 4.40: the TEST app has its own service worker and storage
   if (/\.(m4a|mp3|aac|wav|ogg)$/i.test(url.pathname) || url.pathname.includes('/Audio')) return; // stream audio directly
 
   if (url.pathname.endsWith('.txt')) {

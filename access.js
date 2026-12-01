@@ -59,7 +59,11 @@ function computeState() {
   if (!accessOn()) return 'open';
   if (!acc.get('token', '')) return 'login';
   if (acc.get('status', 'active') === 'paused') return 'paused';
-  if (acc.get('status', 'active') === 'ended') return 'ended';
+  if (acc.get('status', 'active') === 'ended') {   // 4.40: weekend (name + phone) phones now sign in with an invite code
+    acc.set('token', null); acc.set('status', null); clearPrivate();
+    acc.set('message', 'The weekend preview has ended. To keep using Harinamadwar, please sign in with your mobile number and the invite code from your satsang admin.');
+    return 'login';
+  }
   const days = acc.get('offlineDays', 30), last = acc.get('lastOk', 0);
   if (Date.now() - last > days * 864e5) return 'expired';
   return 'open';
@@ -80,8 +84,20 @@ async function accessCheck() {
       acc.set('status', r.status); acc.set('name', r.name || acc.get('name', ''));
       acc.set('offlineDays', r.offline_days || 30); acc.set('lastOk', Date.now());
     }
+    if (r.status === 'removed' || r.status === 'ended') acc.set('admin', false);
+    else checkAdmin();
   } catch (e) { /* offline or server busy: keep the last answer */ }
 }
+
+// 30 Nov (Shiv): the Admin link in Settings shows only for the registered admins – the server says yes when this
+// device's student number is an admin's number (admin page › Settings › Admins). The admin page still asks for
+// the admin's Google sign-in, so the link alone opens nothing for anyone else.
+async function checkAdmin() {
+  try { const r = await rpc('app_is_admin', { p_device_key: deviceKey(), p_token: acc.get('token', '') }); acc.set('admin', !!(r && r.admin));
+    const row = document.getElementById('admin-row'); if (row) row.classList.toggle('hidden', !isAdminDevice()); }
+  catch (e) { /* offline, or the server function is not there yet: keep the last answer */ }
+}
+function isAdminDevice() { return accessOn() && !!acc.get('token', '') && acc.get('admin', false) === true; }
 
 async function accessStart() {
   if (!accessOn()) return;
@@ -118,7 +134,11 @@ function showLogin() {
   const msg = acc.get('message', '');
   $('lg-msg').textContent = msg; $('lg-msg').classList.toggle('hidden', !msg);
   $('lg-err').textContent = '';
-  $('lg-havecode').onclick = () => { $('lg-codebox').classList.toggle('hidden'); $('lg-err').textContent = ''; };
+  // 4.40 (Shiv, 30 Nov): students sign in with mobile number + invite code, the same as Android.
+  // 4.41 (1 Dec): while the admin has the weekend link on, visitors can still sign in with name + phone (the server refuses when it is off).
+  $('lg-weekend').onclick = () => { const w = $('lg-namebox').classList.toggle('hidden') === false;
+    $('lg-codebox').classList.toggle('hidden', w); $('lg-err').textContent = '';
+    $('lg-weekend').textContent = w ? 'I have an invite code' : 'Weekend visitor? Sign in with your name'; };
 }
 const LOGIN_ERR = {
   wrong: 'The phone number or code does not match. Please check both and try again.',
@@ -228,13 +248,16 @@ function communityFile(name) {
 // Songs and meanings: fetched from the private store and kept on this phone for offline use.
 // The stored copy is refreshed when the server says the content changed, and wiped when access ends.
 const PRIV = 'hg-private';
+// 1 Dec 2026 (Shiv): QA and Live. The QA (test) app reads its own copy of the songs and meanings ("qa/...");
+// the admin page's "Publish QA → Live" copies it to the live app.
+const CONTENT_CHANNEL = '';
 function clearPrivate() { try { caches.delete(PRIV); } catch (e) { } }
 async function privateFile(path) {
   const key = location.origin + '/__private__/' + path, stamp = String(acc.get('contentStamp', ''));
   let c = null; try { c = await caches.open(PRIV); } catch (e) { }
   if (c && stamp) { const hit = await c.match(key); if (hit && hit.headers.get('x-stamp') === stamp) return hit.text(); }
   try {
-    const t = await rpc('app_content', { p_device_key: deviceKey(), p_token: acc.get('token', ''), p_path: path });
+    const t = await rpc('app_content', { p_device_key: deviceKey(), p_token: acc.get('token', ''), p_path: CONTENT_CHANNEL + path });
     if (typeof t !== 'string') throw new Error('no ' + path);
     if (c) c.put(key, new Response(t, { headers: { 'content-type': 'text/plain; charset=utf-8', 'x-stamp': stamp } })).catch(() => { });
     return t;

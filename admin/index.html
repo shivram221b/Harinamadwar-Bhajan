@@ -268,6 +268,8 @@ const api = DEMO ? demoApi() : {
   addAdmin(e, n) { return this.rpc('admin_add_admin', { p_email: e, p_name: n }); },
   removeAdmin(e) { return this.rpc('admin_remove_admin', { p_email: e }); },
   setAdminPhone(e, p) { return this.rpc('admin_set_admin_phone', { p_email: e, p_phone: p }); },
+  qaStatus() { return this.rpc('admin_qa_status'); },
+  publishQa(b) { return this.rpc('admin_publish_qa', { p_book: b }); },
   dashboard() { return this.rpc('admin_dashboard'); },
   reactions() { return this.rpc('admin_reactions'); },
   recordings() { return this.table('recordings', { col: 'number', asc: true }); },
@@ -299,6 +301,7 @@ function demoApi() {
   let R = [{ book: 'dns', number: '1.3', status: 'uploaded', url: APP_BASE_DEMO + 'Audio/2.1-BhajareManasa.m4a', by: 'shiv@gmail.com', at: new Date(now - 2 * day).toISOString() }];
   const set = { offline_days: 30, device_limit: 3, code_days: 7, meet_url: 'https://meet.google.com/kcv-uviq-vqe', practice_songs: '22.7,5.2,24.1' };
   let A = [{ email: 'you@gmail.com', name: 'You' }];
+  const QA = [{ book: 'dns', qa: 17, live: 16 }, { book: 'ashta', qa: 5, live: 5 }, { book: 'ndp', qa: 3, live: 3 }, { book: 'bhs', qa: 4, live: 4 }];
   const code = () => 'HN-' + Array.from({ length: 4 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');
   const find = id => S.find(s => s.id === id);
   const wait = v => new Promise(r => setTimeout(() => r(v), 120));
@@ -333,6 +336,8 @@ function demoApi() {
     admins: () => wait(A.slice()),
     addAdmin(e, n) { A.push({ email: e.toLowerCase(), name: n }); return wait(); },
     setAdminPhone(e, p) { const a = A.find(x => x.email === e); if (a) a.phone_norm = p.replace(/\D/g, '').slice(-10); return wait({ ok: true }); },
+    qaStatus: () => wait(QA.map(x => ({ ...x }))),
+    publishQa(b) { const x = QA.find(q => q.book === b); x.live = x.qa; return wait({ ok: true, files: 9, version: x.qa }); },
     removeAdmin(e) { if (e === 'you@gmail.com') return wait({ ok: false, error: 'self' }); A = A.filter(x => x.email !== e); return wait({ ok: true }); },
     dashboard: () => wait({ students: S.length, active: S.filter(s => s.status === 'active').length, paused: S.filter(s => s.status === 'paused').length,
       no_device: S.filter(s => !s.dev.length).length, codes_waiting: S.filter(s => s.code && !s.dev.length).length, devices: S.reduce((n, s) => n + s.dev.length, 0),
@@ -1079,12 +1084,18 @@ function showThought(t, next) {
 async function showSettings() {
   const live = ticket();
   page('Settings', '<div class="empty">Loading…</div>');
-  const [s, ad] = await Promise.all([guard(() => api.settings()), guard(() => api.admins())]); if (!s || !ad || !live()) return;
+  const [s, ad, qa] = await Promise.all([guard(() => api.settings()), guard(() => api.admins()), api.qaStatus().catch(() => null)]); if (!s || !ad || !live()) return;
+  const BOOKN = { dns: 'Divya Nama Sankeertanam', ashta: 'Ashtapathy', ndp: 'Divya Prabandham', bhs: 'Bhajan Sampradaya' };
   page('Settings', `<div class="lbl">ACCESS RULES</div><div class="card">
     <div class="set-row"><span class="rt"><b>Days the app works offline</b><span>Then it needs internet once to check access</span></span><input id="od" type="number" min="1" max="365" value="${s.offline_days}"></div>
     <div class="set-row"><span class="rt"><b>Devices per student</b><span>Phones and iPads</span></span><input id="dl" type="number" min="1" max="10" value="${s.device_limit}"></div>
     <div class="set-row"><span class="rt"><b>Days an invite code is valid</b><span>Unused codes stop working after this</span></span><input id="cd" type="number" min="1" max="60" value="${s.code_days}"></div></div>
     <button class="btn deep" id="sv">Save rules</button>
+    ${qa ? `<div class="lbl">QA → LIVE · SONG BOOKS</div>
+    <div class="card list">${qa.map(q => `<div class="row"><span class="rt"><b>${esc(BOOKN[q.book] || q.book)}</b>
+      <span>QA version ${q.qa} · Live version ${q.live}${q.qa > q.live ? ' · <b>new in QA</b>' : ''}</span></span>
+      ${q.qa > q.live ? `<button class="btn deep small" data-pub="${esc(q.book)}">Publish to Live</button>` : '<span class="hint">Same</span>'}</div>`).join('')}</div>
+    <div class="hint">Every book change goes to the <b>QA apps</b> first. Check it there, then press <b>Publish to Live</b> to send it to all students.</div>` : ''}
     <div class="lbl">ADMINS · ALL HAVE THE SAME RIGHTS</div>
     <div class="card list">${ad.map(a => `<div class="row"><span class="av">${esc((a.name || a.email)[0]).toUpperCase()}</span><span class="rt"><b>${esc(a.name || a.email)}</b><span>${esc(a.email)}</span></span>
       <button class="btn bad small" data-ad="${esc(a.email)}">Remove</button></div>
@@ -1108,6 +1119,11 @@ async function showSettings() {
     const e = ev.currentTarget.dataset.phs, inp = [...document.querySelectorAll('[data-ph]')].find(x => x.dataset.ph === e), v = inp ? inp.value.trim() : '';
     if (v && v.replace(/\D/g, '').length < 10) return toast('Please type the 10-digit mobile number.');
     const r = await guard(() => api.setAdminPhone(e, v)); if (r && !r.ok) return toast('Could not save. Please try again.'); toast(v ? 'Saved' : 'Number removed'); showSettings();
+  });
+  on('[data-pub]', 'click', async ev => {
+    const b = ev.currentTarget.dataset.pub;
+    if (!(await ask('Send the QA copy of ' + (BOOKN[b] || b) + ' to every student\'s app now?', 'Publish to Live'))) return;
+    const r = await guard(() => api.publishQa(b)); if (!r || !r.ok) return toast('Could not publish. Please try again.'); toast('Published to Live'); showSettings();
   });
   on('[data-ad]', 'click', async ev => {
     const e = ev.currentTarget.dataset.ad; if (!(await ask('Remove ' + e + ' as admin?', 'Remove admin', true))) return;
