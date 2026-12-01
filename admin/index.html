@@ -250,6 +250,7 @@ const api = DEMO ? demoApi() : {
   updateStudent(id, n, p, note) { return this.rpc('admin_update_student', { p_student: id, p_name: n, p_phone: p, p_note: note }); },
   newCode(id) { return this.rpc('admin_new_code', { p_student: id }); },
   setStatus(id, s) { return this.rpc('admin_set_status', { p_student: id, p_status: s }); },
+  keepStudent(id) { return this.rpc('admin_keep_student', { p_student: id }); },
   removeDevice(id) { return this.rpc('admin_remove_device', { p_device: id }); },
   removeStudent(id) { return this.rpc('admin_remove_student', { p_student: id }); },
   async table(t, order) { const { data, error } = await sb.from(t).select('*').order(order.col, { ascending: order.asc }); if (error) throw error; return data; },
@@ -316,6 +317,7 @@ function demoApi() {
     updateStudent(id, n, p, note) { Object.assign(find(id), { name: n, phone: p.replace(/\D/g, '').slice(-10), note }); return wait({ ok: true }); },
     newCode(id) { const s = find(id); if (s.dev.length >= set.device_limit) return wait({ ok: false, error: 'full' }); s.code = now + set.code_days * day; return wait({ ok: true, code: code(), expires_at: s.code, device_no: s.dev.length + 1, days: set.code_days }); },
     setStatus(id, st) { find(id).status = st; return wait(); },
+    keepStudent(id) { const x = find(id); x.source = 'admin'; x.note = 'Kept after the weekend'; return wait({ ok: true }); },
     removeDevice(id) { S.forEach(s => { s.dev = s.dev.filter(d => d.id !== id); }); return wait(); },
     removeStudent(id) { S.splice(S.indexOf(find(id)), 1); return wait(); },
     events: () => wait(E.slice().sort((a, b) => a.last_day.localeCompare(b.last_day))),
@@ -543,6 +545,9 @@ async function showStudent(id) {
     <div class="card list">${dev.map(d => `<div class="row dev">${/ipad|tablet/i.test(d.label) ? ICON.tablet : ICON.phone}<span class="rt"><b style="font-size:16px;color:var(--text)">${esc(d.label || 'Device')}</b><span>Last opened ${ago(d.last_seen)}</span></span>
       <button class="btn bad small" data-dev="${esc(d.id)}" data-label="${esc(d.label || 'this device')}">Remove</button></div>`).join('')}
       <div class="foot-note">${s.code_expires ? `A code is waiting to be used · ${daysLeft(s.code_expires)} days left · ` : ''}${free > 0 ? free + (free === 1 ? ' place' : ' places') + ' free · a new device needs its own code' : 'All places used · remove an old device to add a new one'}</div></div>
+    ${s.source === 'event' ? `<div class="lbl">WEEKEND SIGN-IN</div><div class="card" style="padding:14px 16px">Signed in with name and phone through the weekend link. <b>Their app locks when the weekend link is switched off.</b>
+      <button class="btn deep" id="kp" style="margin-top:12px">Keep access</button>
+      <div class="hint">For your regular users (for example iPhone users from before the weekend). They keep using the app on the phones they signed in on, even with the link off.</div></div>` : ''}
     <div class="lbl">ACTIONS</div>
     <button class="btn deep" id="nc" ${free > 0 ? '' : 'disabled'}>Create code for ${dev.length ? 'another' : 'the first'} device</button>
     <button class="btn line" id="ps">${paused ? 'Resume access' : 'Pause access'}</button>
@@ -557,6 +562,10 @@ async function showStudent(id) {
   document.getElementById('ps').onclick = async () => {
     if (!paused && !(await ask(`Pause ${s.name}? Songs will be locked on all their devices until you resume.`, 'Pause access'))) return;
     await guard(() => api.setStatus(id, paused ? 'active' : 'paused')); toast(paused ? 'Access resumed' : 'Access paused'); showStudent(id);
+  };
+  if (document.getElementById('kp')) document.getElementById('kp').onclick = async () => {
+    if (!(await ask(`Keep ${s.name} as a student? Their app keeps working when the weekend link is switched off.`, 'Keep access'))) return;
+    const r = await guard(() => api.keepStudent(id)); if (r && !r.ok) return toast('Could not save. Please try again.'); toast('Kept as a student'); showStudent(id);
   };
   document.getElementById('ed').onclick = () => showAdd(s);
   document.getElementById('rm').onclick = async () => {
