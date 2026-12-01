@@ -1,7 +1,7 @@
 /* Offline support: the app itself is kept on the phone; song and meaning files are
  * always fetched fresh when there is internet, and the last copy is used when there isn't.
  * Audio is streamed and not stored. */
-const SHELL = 'hgt-shell-v51s';
+const SHELL = 'hgt-shell-v52s';
 const DATA = 'hgt-data';
 const SHELL_FILES = ['./', 'index.html', 'style.css', 'app.js', 'access.js', 'sruti.html', 'manifest.webmanifest',
   'icons/icon-test-180.png', 'icons/icon-test-192.png', 'icons/icon-test-512.png',

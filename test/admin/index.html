@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harinamadwar Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D4E9E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Mukta+Malar:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --page:#FAF6F0; --text:#1B2638; --muted:#4D5D76; --line:#D3DFF0; --soft:#E6EEF9; --bar:#1D4E9E; --deep:#163E7E;
+  --acc:#CA7E0B; --label:#B06A00; --ok:#2E7D4F; --bad:#B3261E; --card:#fff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.45 Mukta, -apple-system, "Segoe UI", sans-serif; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+.hidden { display: none !important; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bar); color: #fff; border-bottom: 3px solid var(--acc); padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
+.top-row { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.top-row h1 { flex: 1; margin: 0; font-size: 20px; }
+.back { font-size: 17px; font-weight: 700; padding: 6px 8px; margin-left: -8px; border-radius: 18px; }
+.chip-admin { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,.16); }
+main { max-width: 640px; margin: 0 auto; padding: 18px 18px calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.lbl { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; color: var(--label); margin-top: 6px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.stats div { padding: 10px 12px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.stats b { display: block; font-size: 24px; font-weight: 800; color: var(--deep); line-height: 1.2; }
+.stats span { font-size: 13px; color: var(--muted); }
+.search { width: 100%; padding: 11px 16px; border-radius: 22px; border: 1px solid var(--line); background: #fff; outline: none; }
+.list { overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--soft); width: 100%; text-align: left; }
+.row:last-child { border-bottom: 0; }
+button.row:active { background: var(--soft); }
+.av { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); color: var(--deep); font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+.av.big { width: 56px; height: 56px; font-size: 24px; }
+.rt { flex: 1; min-width: 0; }
+.rt b { display: block; font-size: 17px; color: var(--deep); line-height: 1.25; }
+.rt span { display: block; font-size: 13px; color: var(--muted); }
+.st { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.st.active { color: var(--ok); } .st.sent { color: var(--label); } .st.paused { color: var(--muted); } .st.none { color: var(--bad); }
+.btn { min-height: 50px; border-radius: 25px; padding: 0 18px; font-weight: 700; font-size: 17px; width: 100%; }
+.btn.acc { background: var(--acc); color: #1B1206; }
+.btn.deep { background: var(--deep); color: #fff; }
+.btn.line { background: #fff; border: 1.5px solid var(--line); color: var(--deep); }
+.btn.bad { background: #fff; border: 1.5px solid #E8B8B3; color: var(--bad); }
+.btn.wa { background: #1E7A46; color: #fff; }
+.btn.small { min-height: 40px; width: auto; font-size: 14px; padding: 0 14px; border-radius: 20px; }
+.btn:disabled { opacity: .45; }
+.pair { display: flex; gap: 10px; } .pair > * { flex: 1; }
+label.f { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; color: var(--deep); }
+.f input, .f textarea, .f select { font-weight: 400; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; outline: none; width: 100%; }
+.f input:focus, .f textarea:focus { border-color: var(--bar); }
+.f textarea { min-height: 180px; resize: vertical; line-height: 1.5; }
+.hint { font-size: 14px; color: var(--muted); }
+.card.ev { padding: 14px; display: flex; flex-direction: column; gap: 10px; } .ev-top { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.ev-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ok); flex: none; } .card.ev.off .ev-dot { background: var(--bad); }
+.card.ev .stats { margin: 0; } .card.ev .btn.small { align-self: flex-start; }
+.tag { font-style: normal; font-size: 12px; font-weight: 700; color: #7A2E1F; background: #F9ECE7; border-radius: 8px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; } .seg button { border: 1.5px solid var(--line); border-radius: 18px; padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--muted); background: #fff; }
+.seg button.on { background: var(--deep); border-color: var(--deep); color: #fff; }
+.err { color: var(--bad); font-size: 15px; font-weight: 600; }
+.code-card { padding: 18px; border-radius: 18px; background: #FFF8EA; border: 1.5px solid #E8D3A6; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.code { font-size: 40px; font-weight: 800; letter-spacing: 4px; color: var(--deep); line-height: 1.1; user-select: all; }
+.head { display: flex; align-items: center; gap: 14px; }
+.head .rt b { font-size: 24px; }
+.dev svg { width: 24px; height: 24px; flex-shrink: 0; color: var(--deep); }
+details.pend summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+details.pend summary::-webkit-details-marker { display: none; }
+details.pend .rt { flex: 1; }
+.pn { min-width: 36px; padding: 2px 10px; border-radius: 14px; background: #FBE3DC; color: var(--bad); font-weight: 800; text-align: center; }
+.pn.done { background: #E3F2E8; color: var(--ok); }
+.pch { padding: 6px 14px 10px; border-top: 1px solid var(--soft); display: flex; flex-direction: column; gap: 4px; }
+.pit { color: var(--text); text-decoration: none; font-size: 15px; }
+.pit b { color: var(--deep); }
+.foot-note { padding: 12px 14px; font-size: 14px; color: var(--muted); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { padding: 7px 14px; border-radius: 16px; font-size: 15px; font-weight: 700; background: var(--soft); color: var(--deep); }
+.tab.on { background: var(--bar); color: #fff; }
+.item { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; }
+.item .t { display: flex; justify-content: space-between; gap: 10px; }
+.item .t b { color: var(--deep); font-size: 17px; }
+.item .t span { color: var(--bar); font-weight: 700; flex-shrink: 0; }
+.item .s { font-size: 14px; color: var(--muted); }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; border-top: 1px solid var(--line); padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+.nav div { max-width: 640px; margin: 0 auto; display: flex; gap: 6px; }
+.nav button { flex: 1; min-height: 52px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--muted); }
+.nav button svg { width: 24px; height: 24px; }
+.nav button.on { background: var(--soft); color: var(--deep); font-weight: 700; }
+.signin { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 30px 22px; }
+.door { width: 110px; height: 140px; border-radius: 55px 55px 8px 8px; border: 3px solid #D4A853; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; }
+.signin h2 { margin: 0; font-size: 28px; color: var(--deep); }
+.signin .btn { max-width: 320px; }
+.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; background: rgba(27,38,56,.94); color: #fff;
+  padding: 11px 20px; border-radius: 22px; font-size: 16px; max-width: 90%; text-align: center; }
+.demo { background: #FFF8EA; border: 1px dashed #E8D3A6; color: var(--label); border-radius: 12px; padding: 8px 12px; font-size: 14px; text-align: center; }
+.set-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--soft); }
+.set-row:last-child { border-bottom: 0; }
+.set-row input { width: 80px; text-align: center; padding: 8px; border-radius: 10px; border: 1px solid var(--line); font-size: 17px; }
+.empty { padding: 26px 16px; text-align: center; color: var(--muted); }
+.ask { position: fixed; inset: 0; z-index: 30; background: rgba(14,30,62,.5); display: flex; align-items: flex-end; justify-content: center; }
+.ask-box { width: 100%; max-width: 520px; background: var(--page); border-radius: 22px 22px 0 0; border-top: 4px solid var(--acc); padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.ask-box p { margin: 0 0 4px; font-size: 18px; line-height: 1.45; color: var(--text); }
+
+/* recordings */
+.sw { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--deep); font-weight: 600; }
+.sw input { width: 20px; height: 20px; accent-color: var(--bar); }
+details.rec-g { border-top: 1px solid var(--soft); }
+details.rec-g summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 18px; cursor: pointer; background: #FBFCFE; }
+details.rec-g summary::-webkit-details-marker { display: none; }
+details.rec-g summary .rt b { font-size: 15.5px; }
+details.rec-g details.rec-g summary { padding-left: 28px; background: #fff; }
+details.rec-g .pn { font-size: 13px; min-width: 30px; }
+.rec-row { padding: 10px 14px 12px 22px; border-top: 1px solid var(--soft); display: flex; flex-direction: column; gap: 8px; }
+.rec-row.done .rec-t { color: var(--muted); }
+.rec-t { font-size: 15.5px; } .rec-t b { color: var(--deep); margin-right: 4px; }
+.rtag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; margin-left: 4px; vertical-align: 1px; }
+.rtag.up { background: #FFF1D6; color: var(--label); } .rtag.ok { background: #E3F2E8; color: var(--ok); } .rtag.no { background: #FDECEA; color: #B3261E; }
+.rec-row audio { width: 100%; height: 36px; }
+.rec-act { display: flex; gap: 8px; }
+.ra { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 20px; border: 1.5px solid var(--line); background: #fff; color: var(--deep); font-size: 14px; font-weight: 700; }
+.ra svg { width: 18px; height: 18px; }
+.ra.rec { color: var(--bad); border-color: #F0C9C4; } .ra.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ra:disabled { opacity: .4; }
+.rec-sheet { align-items: center; text-align: center; }
+.rec-time { font-size: 44px; font-weight: 800; color: var(--deep); font-variant-numeric: tabular-nums; }
+.rec-big { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #F0C9C4; display: grid; place-items: center; background: #fff; }
+.rec-big span { width: 54px; height: 54px; border-radius: 50%; background: var(--bad); transition: all .2s; }
+.rec-big.on span { width: 30px; height: 30px; border-radius: 6px; }
+.rec-sheet.lyr { height: 94vh; height: 94dvh; text-align: left; align-items: stretch; gap: 10px; padding-top: 14px; }
+.ly-top { display: flex; align-items: center; gap: 10px; }
+.ly-h { flex: 1; min-width: 0; font-size: 18px; color: var(--deep); line-height: 1.3; }
+.ly-h span { color: var(--text); }
+.ly-x { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--muted); }
+.ly-x svg { width: 18px; height: 18px; }
+.ly-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ly-size { display: flex; gap: 6px; }
+.ly-text { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; white-space: pre-wrap; line-height: 1.6; color: var(--text); font-family: 'Mukta', 'Mukta Malar', system-ui, sans-serif; }
+.lyr.live .ly-text { border-color: #F0C9C4; box-shadow: 0 0 0 3px #FDECEA; }
+.ly-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.lyr .rec-time { font-size: 30px; }
+.lyr .rec-big { width: 72px; height: 72px; } .lyr .rec-big span { width: 46px; height: 46px; } .lyr .rec-big.on span { width: 26px; height: 26px; }
+.lyr audio { width: 100%; }
+/* learn: chosen songs */
+.q-list { overflow: hidden; }
+.q-row { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 4px; border-bottom: 1px solid var(--soft); background: #fff; transition: transform .15s; position: relative; }
+.q-row:last-child { border-bottom: 0; }
+.q-row.lift { transition: none; z-index: 3; box-shadow: 0 8px 24px rgba(22,62,126,.22); border-radius: 12px; }
+.q-grip { width: 40px; height: 44px; display: grid; place-items: center; color: var(--muted); cursor: grab; touch-action: none; flex-shrink: 0; }
+.q-grip svg { width: 22px; height: 22px; }
+.q-pos { width: 30px; height: 30px; border-radius: 50%; background: var(--chip, #E6EEF9); color: var(--deep); font-weight: 700; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; }
+.q-no { flex-shrink: 0; min-width: 46px; padding: 4px 6px; border-radius: 9px; text-align: center; background: var(--soft); color: var(--deep); font-weight: 800; font-size: 14px; }
+.q-row .rt b { font-size: 16px; } .q-row .rt span { font-size: 12.5px; }
+.q-btn { width: 30px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--deep); flex-shrink: 0; }
+.q-btn svg { width: 20px; height: 20px; } .q-btn:disabled { opacity: .25; } .q-btn.x { color: var(--bad); }
+.add-box { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.pk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pk-bar .pk-n { margin-left: auto; font-size: 14px; color: var(--muted); font-weight: 700; }
+.pk-list { max-height: 420px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; overscroll-behavior: contain; }
+.pk-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--soft); cursor: pointer; min-height: 52px; }
+.pk-row:last-child { border-bottom: 0; }
+.pk-row input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--deep); }
+.pk-row .pk-no { flex-shrink: 0; min-width: 44px; font-weight: 800; color: var(--deep); font-size: 14px; }
+.pk-row .pk-t { flex: 1; font-size: 16px; line-height: 1.3; }
+.pk-row.has { cursor: default; color: var(--muted); } .pk-row.has .pk-no { color: var(--muted); }
+.pk-tag { font-size: 12px; font-weight: 700; color: var(--ok); background: #E3F2E8; border-radius: 10px; padding: 2px 8px; flex-shrink: 0; }
+.pk-ch { background: var(--soft); position: sticky; top: 0; z-index: 1; font-weight: 800; color: var(--deep); }
+.pk-ch .pk-t { font-size: 15px; } .pk-ch .pk-c { font-size: 13px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+
+.lang-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lang-row .hint { margin-right: 4px; }
+.lchip { padding: 5px 12px; border-radius: 14px; font-size: 14px; font-weight: 700; background: #fff; border: 1.5px solid var(--line); color: var(--deep); }
+.lchip.on { background: var(--deep); border-color: var(--deep); color: #fff; }
+.ra.lis { color: var(--ok); border-color: #BFE0CB; } .ra.lis.on { background: #E3F2E8; }
+.rec-act { flex-wrap: wrap; } .ra { min-width: 92px; }
+/* SCRUM-97: other songs (not in the app) */
+.oc { border: 1.5px solid #E8C98A; background: #FFFBF2; }
+.f textarea.oa { min-height: 84px; }
+.f textarea.ly { min-height: 220px; white-space: pre-wrap; }
+.otag { display: inline-block !important; font-size: 11.5px !important; font-weight: 700; color: var(--label) !important; background: #FFF1D6; border-radius: 9px; padding: 1px 8px; margin: 2px 6px 2px 0; }
+.oc-tip { background: #fff; border: 1px dashed #E8C98A; border-radius: 10px; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+// ====== Settings: fill these two in once the Supabase project exists ======
+const SUPABASE_URL = 'https://rjjpgxiyncgjrwmvnbhg.supabase.co';        // e.g. https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = 'sb_publishable_v_qO0MNpMCGvuaEo3oWGEQ_NyiOylEM';   // the public key: "anon" (eyJ…) or "publishable" (sb_publishable_…)
+const IPHONE_APP = 'https://shivram221b.github.io/Harinamadwar-Bhajan/';
+const APP_BASE_DEMO = /\/admin\/?(index\.html)?$/.test(location.pathname) ? new URL('../', location.href).href : IPHONE_APP;
+const ANDROID_APP = '';         // link where the APK is shared, if any
+// =========================================================================
+
+const $app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEMO = !SUPABASE_URL || (/[?&]demo/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname));   // demo only when testing on a computer
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c2 .7 3.2 2.5 3.5 5.3"/></svg>',
+  content: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h8V3H3z M13 21h8V11h-8z M13 3v6h8V3z M3 21h8v-6H3z"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  lock: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#163E7E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  google: '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.7-4.2-13.6-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>'
+};
+
+/** In-page "Are you sure?" (large buttons; the browser's own pop-up is blocked in some viewers). */
+function ask(msg, yes, danger) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'ask';
+    d.innerHTML = `<div class="ask-box" role="dialog"><p>${esc(msg)}</p><button class="btn ${danger ? 'bad' : 'deep'}" data-a="1">${esc(yes)}</button><button class="btn line" data-a="0">Cancel</button></div>`;
+    d.onclick = e => { const b = e.target.closest('[data-a]'); if (b || e.target === d) { d.remove(); res(!!(b && b.dataset.a === '1')); } };
+    document.body.appendChild(d);
+  });
+}
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2600); }
+const fmtPhone = p => { const d = String(p || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) : p; };
+function ago(t) {
+  if (!t) return 'never';
+  const d = Math.floor((Date.now() - new Date(t)) / 864e5);
+  return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+const daysLeft = t => Math.max(0, Math.ceil((new Date(t) - Date.now()) / 864e5));
+const ERR = { exists: 'This phone number is already in the list.', phone: 'Please enter a 10-digit mobile number (or + and the country code).',
+  full: 'All device places are used. Remove an old device first.', self: 'You cannot remove yourself.', last: 'There must be at least one admin.' };
+
+// ---------------------------------------------------------------- data
+let sb = null, me = '';
+const api = DEMO ? demoApi() : {
+  async rpc(fn, args) { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw error; return data; },
+  students() { return this.rpc('admin_students'); },
+  devices(id) { return this.rpc('admin_devices', { p_student: id }); },
+  addStudent(n, p, note) { return this.rpc('admin_add_student', { p_name: n, p_phone: p, p_note: note }); },
+  updateStudent(id, n, p, note) { return this.rpc('admin_update_student', { p_student: id, p_name: n, p_phone: p, p_note: note }); },
+  newCode(id) { return this.rpc('admin_new_code', { p_student: id }); },
+  setStatus(id, s) { return this.rpc('admin_set_status', { p_student: id, p_status: s }); },
+  keepStudent(id) { return this.rpc('admin_keep_student', { p_student: id }); },
+  removeDevice(id) { return this.rpc('admin_remove_device', { p_device: id }); },
+  removeStudent(id) { return this.rpc('admin_remove_student', { p_student: id }); },
+  async table(t, order) { const { data, error } = await sb.from(t).select('*').order(order.col, { ascending: order.asc }); if (error) throw error; return data; },
+  events() { return this.table('events', { col: 'last_day', asc: true }); },
+  saveEvent(e) { return this.rpc('admin_save_event', { p_id: e.id || null, p_first_day: e.first_day, p_last_day: e.last_day, p_when: e.when_text, p_month: e.month, p_days: e.days, p_name: e.name, p_place: e.place, p_songs: e.songs, p_live: e.live_url }); },
+  deleteEvent(id) { return this.rpc('admin_delete_event', { p_id: id }); },
+  otherSongs() { return this.table('other_songs', { col: 'title', asc: true }); },   // SCRUM-97
+  saveOtherSong(o) { return this.rpc('admin_save_other_song', { p_id: o.id || null, p_title: o.title, p_about: o.about, p_lyrics: o.lyrics }); },
+  thoughts() { return this.table('thoughts', { col: 'number', asc: false }); },
+  saveThought(t) { return this.rpc('admin_save_thought', { p_number: t.number, p_series: t.series, p_title: t.title, p_song: t.song_ref, p_body: t.body, p_published: t.published }); },
+  deleteThought(n) { return this.rpc('admin_delete_thought', { p_number: n }); },
+  async settings() { const r = await this.table('settings', { col: 'key', asc: true }); return Object.fromEntries(r.map(x => [x.key, x.value])); },
+  setSetting(k, v) { return this.rpc('admin_set_setting', { p_key: k, p_value: v }); },
+  admins() { return this.table('admins', { col: 'added_at', asc: true }); },
+  addAdmin(e, n) { return this.rpc('admin_add_admin', { p_email: e, p_name: n }); },
+  removeAdmin(e) { return this.rpc('admin_remove_admin', { p_email: e }); },
+  setAdminPhone(e, p) { return this.rpc('admin_set_admin_phone', { p_email: e, p_phone: p }); },
+  qaStatus() { return this.rpc('admin_qa_status'); },
+  publishQa(b) { return this.rpc('admin_publish_qa', { p_book: b }); },
+  dashboard() { return this.rpc('admin_dashboard'); },
+  reactions() { return this.rpc('admin_reactions'); },
+  recordings() { return this.table('recordings', { col: 'number', asc: true }); },
+  async saveRecording(book, number, blob) {
+    const ty = (blob.type || '') + ' ' + (blob.name || '').toLowerCase();
+    // SCRUM-101: WebM / Ogg recordings sound distorted on iPhones – only M4A, MP3, AAC or WAV are accepted
+    if (/webm|ogg|opus/.test(ty)) throw new Error('This file is WebM/Ogg, which sounds distorted on iPhones. Please upload an M4A or MP3 file (the phone’s voice recorder makes M4A).');
+    const ext = /mpeg|mp3/.test(ty) ? 'mp3' : /wav/.test(ty) ? 'wav' : 'm4a', path = book + '/' + number + '.' + ext;
+    const up = await sb.storage.from('recordings').upload(path, blob, { upsert: true, contentType: { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4' }[ext] }); if (up.error) throw up.error;
+    return this.rpc('admin_save_recording', { p_book: book, p_number: number, p_path: path });
+  },
+  completeRecording(book, number) { return this.rpc('admin_complete_recording', { p_book: book, p_number: number }); },
+};
+
+// Demo: same screens with sample people, nothing is saved anywhere.
+function demoApi() {
+  const day = 864e5, now = Date.now(), uid = () => Math.random().toString(36).slice(2);
+  const S = [
+    { id: 'k', name: 'Kamala', phone: '9845000101', note: '', status: 'active', dev: [{ id: uid(), label: 'Android phone', platform: 'android', last_seen: now }, { id: uid(), label: 'iPad', platform: 'ios', last_seen: now - 2 * day }] },
+    { id: 'm', name: 'Mania', phone: '9845000102', note: 'Hosts Ayyappan bhajan', status: 'active', dev: [{ id: uid(), label: 'Android phone', platform: 'android', last_seen: now - day }] },
+    { id: 'l', name: 'Lakshmi', phone: '9845000103', note: '', status: 'active', dev: [{ id: uid(), label: 'Android phone', platform: 'android', last_seen: now }, { id: uid(), label: 'Android tablet', platform: 'android', last_seen: now - 5 * day }, { id: uid(), label: 'iPhone', platform: 'ios', last_seen: now - 9 * day }] },
+    { id: 'r', name: 'Raghavan', phone: '9845000104', note: 'Joins the morning session', status: 'active', dev: [], code: now + 6 * day },
+    { id: 's', name: 'Saroja', phone: '9845000105', note: '', status: 'paused', dev: [{ id: uid(), label: 'iPhone', platform: 'ios', last_seen: now - 20 * day }] },
+  ];
+  let E = [{ id: uid(), last_day: '2026-11-21', when_text: 'November 21st', month: 'NOV', days: '21', name: 'Ayyappan Bhajan', place: 'Mania’s house' },
+    { id: uid(), last_day: '2026-11-29', when_text: 'Nov 28 and 29', month: 'NOV', days: '28–29', name: 'Radha Kalyanam', place: 'RP3 Bangalore', songs: '1.1,2.1,12.1,12.2,12.3,12.4,12.5,12.6,12.7,12.8,12.9,ashta:1.2,26.1' }];
+  let O = [{ id: uid(), title: 'Vitthala Vitthala Panduranga', about: 'A Marathi abhang on Lord Vitthala.', lyrics: 'विठ्ठल विठ्ठल जय हरि विठ्ठल\nविठ्ठल विठ्ठल जय हरि विठ्ठल\n\nपांडुरंग पांडुरंग\nजय जय पांडुरंग' }];   // SCRUM-97 other songs
+  let T = [{ number: 253, series: 'Epic Series 123', title: 'Why Do We Suffer Twice?', song_ref: 'dns:8.4', body: 'Have you noticed how often we worry about things that haven’t even happened?\n\n…', published: true }];
+  let R = [{ book: 'dns', number: '1.3', status: 'uploaded', url: APP_BASE_DEMO + 'Audio/2.1-BhajareManasa.m4a', by: 'shiv@gmail.com', at: new Date(now - 2 * day).toISOString() }];
+  const set = { offline_days: 30, device_limit: 3, code_days: 7, meet_url: 'https://meet.google.com/kcv-uviq-vqe', practice_songs: '22.7,5.2,24.1' };
+  let A = [{ email: 'you@gmail.com', name: 'You' }];
+  const QA = [{ book: 'dns', qa: 17, live: 16 }, { book: 'ashta', qa: 5, live: 5 }, { book: 'ndp', qa: 3, live: 3 }, { book: 'bhs', qa: 4, live: 4 }];
+  const code = () => 'HN-' + Array.from({ length: 4 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');
+  const find = id => S.find(s => s.id === id);
+  const wait = v => new Promise(r => setTimeout(() => r(v), 120));
+  return {
+    students: () => wait(S.map(s => ({ id: s.id, name: s.name, phone: s.phone, note: s.note, status: s.status, devices: s.dev.length,
+      last_seen: s.dev.length ? Math.max(...s.dev.map(d => d.last_seen)) : null, code_expires: s.code || null }))
+      .sort((a, b) => a.name.localeCompare(b.name))),
+    devices: id => wait(find(id).dev.map(d => ({ ...d }))),
+    addStudent(n, p, note) {
+      const d = p.replace(/\D/g, '').slice(-10);
+      if (d.length < 10) return wait({ ok: false, error: 'phone' });
+      if (S.some(s => s.phone === d)) return wait({ ok: false, error: 'exists' });
+      const s = { id: uid(), name: n, phone: d, note, status: 'active', dev: [] }; S.push(s);
+      return this.newCode(s.id).then(r => ({ ...r, id: s.id }));
+    },
+    updateStudent(id, n, p, note) { Object.assign(find(id), { name: n, phone: p.replace(/\D/g, '').slice(-10), note }); return wait({ ok: true }); },
+    newCode(id) { const s = find(id); if (s.dev.length >= set.device_limit) return wait({ ok: false, error: 'full' }); s.code = now + set.code_days * day; return wait({ ok: true, code: code(), expires_at: s.code, device_no: s.dev.length + 1, days: set.code_days }); },
+    setStatus(id, st) { find(id).status = st; return wait(); },
+    keepStudent(id) { const x = find(id); x.source = 'admin'; x.note = 'Kept after the weekend'; return wait({ ok: true }); },
+    removeDevice(id) { S.forEach(s => { s.dev = s.dev.filter(d => d.id !== id); }); return wait(); },
+    removeStudent(id) { S.splice(S.indexOf(find(id)), 1); return wait(); },
+    events: () => wait(E.slice().sort((a, b) => a.last_day.localeCompare(b.last_day))),
+    saveEvent(e) { if (e.id) Object.assign(E.find(x => x.id === e.id), e); else E.push({ ...e, id: uid() }); return wait(); },
+    deleteEvent(id) { E = E.filter(x => x.id !== id); return wait(); },
+    otherSongs: () => wait(O.slice().sort((a, b) => a.title.localeCompare(b.title))),
+    saveOtherSong(o) { if (o.id) { Object.assign(O.find(x => x.id === o.id), o); return wait(o.id); } const id = uid(); O.push({ ...o, id }); return wait(id); },
+    thoughts: () => wait(T.slice().sort((a, b) => b.number - a.number)),
+    saveThought(t) { T = T.filter(x => x.number !== t.number); T.push(t); return wait(); },
+    deleteThought(n) { T = T.filter(x => x.number !== n); return wait(); },
+    settings: () => wait({ ...set }),
+    setSetting(k, v) { set[k] = v; return wait(); },
+    admins: () => wait(A.slice()),
+    addAdmin(e, n) { const x = A.find(a => a.email === e.toLowerCase()); if (x) x.name = n; else A.push({ email: e.toLowerCase(), name: n }); return wait(); },
+    setAdminPhone(e, p) { const a = A.find(x => x.email === e); if (a) a.phone_norm = p.replace(/\D/g, '').slice(-10); return wait({ ok: true }); },
+    qaStatus: () => wait(QA.map(x => ({ ...x }))),
+    publishQa(b) { const x = QA.find(q => q.book === b); x.live = x.qa; return wait({ ok: true, files: 9, version: x.qa }); },
+    removeAdmin(e) { if (e === 'you@gmail.com') return wait({ ok: false, error: 'self' }); A = A.filter(x => x.email !== e); return wait({ ok: true }); },
+    dashboard: () => wait({ students: S.length, active: S.filter(s => s.status === 'active').length, paused: S.filter(s => s.status === 'paused').length,
+      no_device: S.filter(s => !s.dev.length).length, codes_waiting: S.filter(s => s.code && !s.dev.length).length, devices: S.reduce((n, s) => n + s.dev.length, 0),
+      seen_7_days: S.filter(s => s.dev.some(d => d.last_seen > now - 7 * day)).length, upcoming_events: E.length, thoughts: T.length, last_thought: 253, reactions_7_days: 9, event_open: set.event_open !== false, event_people: 2, event_devices: 2, event_today: 1 }),
+    reactions: () => wait([{ tfd: 253, emoji: '🙏', n: 6 }, { tfd: 253, emoji: '❤️', n: 3 }]),
+    recordings: () => wait(R.slice()),
+    saveRecording(book, number, blob) { R = R.filter(r => !(r.book === book && r.number === number)); R.push({ book, number, status: 'uploaded', url: URL.createObjectURL(blob), by: 'you@gmail.com', at: new Date().toISOString() }); return wait(); },
+    completeRecording(book, number) { const r = R.find(x => x.book === book && x.number === number); if (r) { r.status = 'complete'; r.at = new Date().toISOString(); } return wait(); },
+  };
+}
+
+// ---------------------------------------------------------------- frame
+let tab = 'dash', navId = 0;
+/** Each screen keeps a ticket; if the admin has moved on while it was loading, it does not draw. */
+const ticket = () => { const id = ++navId; return () => id === navId; };
+function page(title, body, opts) {
+  opts = opts || {};
+  $app.innerHTML = `<header class="top"><div class="top-row">${opts.back ? '<button class="back" id="b-back">‹ Back</button>' : ''}<h1>${esc(title)}</h1><span class="chip-admin">ADMIN</span></div></header>` +
+    `<main>${DEMO ? '<div class="demo">Demo with sample names · nothing is saved</div>' : ''}${body}</main>` +
+    (opts.back ? '' : `<nav class="nav"><div>${[['dash', 'Dashboard', ICON.dash], ['students', 'Students', ICON.people], ['content', 'App content', ICON.content], ['settings', 'Settings', ICON.gear]]
+      .map(([k, t, i]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${i}${t}</button>`).join('')}</div></nav>`);
+  if (opts.back) document.getElementById('b-back').onclick = opts.back;
+  $app.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; go(); }; });
+  window.scrollTo(0, 0);
+}
+const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
+// 1 Dec 2026 (careless-user test): a success message only when the save really worked, and a button can't be pressed twice while saving
+async function act(fn, okMsg, btn) {
+  if (btn) { if (btn.disabled) return false; btn.disabled = true; }
+  let ok = false;
+  try { await guard(async () => { await fn(); ok = true; }); } finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
+  if (ok && okMsg) toast(okMsg);
+  return ok;
+}
+// 10-digit Indian mobile, or + country code (8–15 digits) – the same rule as the app's sign-in
+function phoneOk(v) { const d = String(v || '').replace(/\D/g, ''); const l = d.replace(/^(91|0)(?=\d{10}$)/, '');
+  return (/^\d{10}$/.test(l) && !String(v).trim().startsWith('+')) || (/^\+/.test(String(v).trim()) && d.length >= 8 && d.length <= 15) || /^91\d{10}$/.test(d); }
+async function guard(fn) {
+  try { return await fn(); } catch (e) {
+    console.error(e);
+    const m = (e && (e.message || e.details || e.hint)) || String(e), code = e && e.code ? ' (' + e.code + ')' : '';
+    toast(/admins can/.test(m) ? 'You are not on the admin list.'
+      : /permission denied/i.test(m) ? 'The database is not set up yet: please run backend/fix_grants.sql in Supabase.' + code
+      : 'Something went wrong: ' + m.slice(0, 120) + code);
+    const el = document.querySelector('main .empty'); if (el && /Loading/.test(el.textContent)) el.textContent = 'Could not load. ' + m.slice(0, 160) + code;
+  }
+}
+function go() { ({ dash: showDashboard, students: showStudents, content: showContent, settings: showSettings })[tab](); }
+
+// ---------------------------------------------------------------- A · sign in
+function showSignIn(note) {
+  $app.innerHTML = `<div class="signin"><div class="door">${ICON.lock}</div><h2>Harinamadwar Admin</h2>
+    <div class="hint" style="max-width:320px">For the satsang admins only. Students use the app, not this page.</div>
+    <button class="btn line" id="g">${ICON.google}&nbsp; Sign in with Google</button>
+    <div class="hint">or get a sign-in link by e-mail</div>
+    <div style="display:flex;gap:8px;width:100%;max-width:320px"><input id="em" type="email" class="search" placeholder="Your e-mail" autocomplete="email"><button class="btn deep small" id="ml">Send</button></div>
+    ${note ? `<div class="err">${esc(note)}</div>` : ''}</div>`;
+  document.getElementById('g').onclick = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } });
+  document.getElementById('ml').onclick = async () => {
+    const e = document.getElementById('em').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(e)) return toast('Please type your e-mail address.');
+    const { error } = await sb.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true, emailRedirectTo: location.href.split('#')[0] } });
+    toast(error ? 'Could not send. Please try again.' : 'Sign-in link sent. Open it on this device.');
+  };
+}
+
+// ---------------------------------------------------------------- dashboard (SCRUM-70)
+// The app's own files (same place as the app): what is still missing, so anyone can pick up the next piece of work.
+const APP_BASE = /\/admin\/?(index\.html)?$/.test(location.pathname) ? new URL('../', location.href).href : IPHONE_APP;
+// Song and meaning files are private since 27 Nov 2026: admins read them from the database (admin_content).
+const appFileCache = {};
+async function appFile(path) {
+  if (!DEMO && sb) {
+    if (!appFileCache[path]) appFileCache[path] = sb.rpc('admin_content', { p_path: path }).then(({ data, error }) => { if (error) { delete appFileCache[path]; return ''; } return data || ''; });
+    return appFileCache[path];
+  }
+  try { const r = await fetch(APP_BASE + path, { cache: 'no-store' }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }
+}
+const heads = t => [...t.replace(/\r/g, '').matchAll(/^@@\s*([^|\n]+?)\s*\|\s*([^|\n]*)/gm)].map(m => ({ n: m[1], title: m[2].trim() }));
+const nonEmpty = t => { const m = new Set(); t.replace(/\r/g, '').split(/\n(?=@@)/).forEach(b => { const h = b.match(/^@@\s*([^|\n]+?)\s*\|/); if (h && b.split('\n').slice(1).join('').trim()) m.add(h[1]); }); return m; };
+const audioSet = t => new Set(t.replace(/\r/g, '').split('\n').filter(l => /^[^#\s][^|]*\|\s*\S/.test(l)).map(l => l.split('|')[0].trim()));
+async function pending() {
+  const [songs, ta, en, kn, au, aSongs, aAu] = await Promise.all(['songs.txt', 'meanings_ta.txt', 'meanings_en.txt', 'meanings_kn.txt', 'audio.txt', 'ashtapathy/songs.txt', 'ashtapathy/audio.txt'].map(appFile));
+  if (!songs) return null;
+  const list = heads(songs).filter(s => /\d/.test(s.n)), mt = nonEmpty(ta), me = nonEmpty(en), mk = nonEmpty(kn), a = audioSet(au);
+  const al = heads(aSongs).filter(s => /\d/.test(s.n)), aa = audioSet(aAu);
+  return { total: list.length, aTotal: al.length,
+    meaning: list.filter(s => !mt.has(s.n)), meaningEn: list.filter(s => mt.has(s.n) && !me.has(s.n)), meaningKn: list.filter(s => mt.has(s.n) && !mk.has(s.n)),
+    audio: list.filter(s => !a.has(s.n)), aAudio: al.filter(s => !aa.has(s.n)) };
+}
+function missingBlock(title, sub, items, hash) {
+  if (!items) return '';
+  const byChap = {}; items.forEach(s => { const c = s.n.split('.')[0]; (byChap[c] = byChap[c] || []).push(s); });
+  return `<details class="card pend"><summary><span class="rt"><b>${esc(title)}</b><span>${esc(sub)}</span></span><span class="pn ${items.length ? '' : 'done'}">${items.length || '✓'}</span></summary>` +
+    (items.length ? Object.entries(byChap).map(([c, l]) => `<div class="pch"><span class="lbl">${hash === '#ashta/' ? 'AṢṬAPADI' : 'CHAPTER'} ${esc(c)}</span>` +
+      l.map(s => `<a class="pit" target="_blank" rel="noopener" href="${esc(IPHONE_APP + hash + s.n)}"><b>${esc(s.n)}</b> ${esc(s.title)}</a>`).join('') + '</div>').join('') : '<div class="foot-note">Nothing missing.</div>') + '</details>';
+}
+async function showDashboard() {
+  const live = ticket();
+  page('Dashboard', '<div class="empty">Loading…</div>');
+  const [d, p] = await Promise.all([guard(() => api.dashboard()), pending()]); if (!d || !live()) return;
+  const tile = (n, t) => `<div><b>${n == null ? '–' : n}</b><span>${t}</span></div>`;
+  const evOn = d.event_open !== false;
+  const weekend = `<div class="lbl">ONLINE APP · NAME + PHONE SIGN-IN</div>
+    <div class="card ev ${evOn ? 'on' : 'off'}"><div class="ev-top"><span class="ev-dot"></span><b>${evOn ? 'Open – people can sign in with name and phone' : 'Switched off – weekend sign-ins are locked'}</b></div>
+      <div class="stats">${tile(d.event_people, 'People this weekend')}${tile(d.event_today, 'Opened in the last 24 h')}${tile(d.event_devices, 'Phones / iPads')}</div>
+      <div class="hint">${d.event_new != null ? (d.event_new + ' new to Harinamadwar, ' + Math.max(0, d.event_people - d.event_new) + ' already on the student list (signed in or opened the app this weekend).') : ''}</div>
+      <button class="btn ${evOn ? 'bad' : 'deep'}" id="ev-sw">${evOn ? 'Switch off now' : 'Switch on again'}</button>
+      <div class="hint">${evOn ? 'Switching off locks everyone who signed in with name + phone (and stops new sign-ins) within a day at most – straight away for anyone who opens the app online. Students you added with a code are not affected.' : 'People who signed in before will get back in when you switch on again.'}</div>
+      <button class="btn line small" id="ev-list">See everyone this weekend ›</button></div>`;
+  page('Dashboard', weekend + `<div class="lbl">STUDENTS</div><div class="stats">${tile(d.students, 'Students')}${tile(d.seen_7_days, 'Opened the app this week')}${tile(d.devices, 'Devices signed in')}</div>
+    <div class="stats">${tile(d.codes_waiting, 'Codes not yet used')}${tile(d.no_device, 'Not signed in yet')}${tile(d.paused, 'Paused')}</div>
+    <div class="lbl">APP CONTENT</div><div class="stats">${tile(d.upcoming_events, 'Upcoming satsangs')}${tile(d.last_thought ? 'TFD ' + d.last_thought : null, 'Latest thought')}${tile(d.reactions_7_days, 'Reactions this week')}</div>
+    <div class="lbl">STILL TO DO IN THE BOOKS</div>` +
+    (p ? missingBlock('Divya Nama · meanings', 'Songs with no meaning yet (of ' + p.total + ')', p.meaning, '#song/') +
+      missingBlock('Divya Nama · English meanings', 'Tamil meaning written, English not yet', p.meaningEn, '#song/') +
+      missingBlock('Divya Nama · Kannada meanings', 'Tamil meaning written, Kannada not yet', p.meaningKn, '#song/') +
+      missingBlock('Divya Nama · recordings', 'Songs with no audio yet (of ' + p.total + ')', p.audio, '#song/') +
+      missingBlock('Gita Govindam · recordings', 'Items with no audio yet (of ' + p.aTotal + ')', p.aAudio, '#ashta/')
+      : '<div class="empty">Could not read the book files. Please check the internet.</div>') +
+    '<div class="hint">Tap a section to see the list. Each song opens in the app.</div>');
+  document.getElementById('ev-sw').onclick = async () => {
+    if (!await ask(evOn ? 'Switch off the online app for everyone who signed in with name and phone? They will see “The preview has ended”. You can switch it on again any time.' : 'Switch the online app on again for name + phone sign-in?', evOn ? 'Switch off' : 'Switch on', evOn)) return;
+    if (await act(() => api.setSetting('event_open', !evOn), evOn ? 'Switched off' : 'Switched on')) showDashboard();
+  };
+  document.getElementById('ev-list').onclick = () => { filter = ''; studentView = 'event'; tab = 'students'; go(); };
+}
+
+// ---------------------------------------------------------------- B · students
+let filter = '', studentView = 'all', studentSort = 'az';
+// when they signed up: first name + phone sign-in, else when the admin added them
+const joinedAt = s => s.signed_in_at || s.created_at || '';
+const sortStudents = arr => studentSort === 'az' ? arr : arr.slice().sort((a, b) => {
+  const x = joinedAt(a), y = joinedAt(b); if (!x || !y) return !x - !y;
+  return studentSort === 'new' ? (y > x ? 1 : y < x ? -1 : 0) : (x > y ? 1 : x < y ? -1 : 0);
+});
+const fmtWhen = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const viewOf = s => (s.weekend || s.source === 'event' || s.by_name) ? 'event' : 'admin';   // using the app this weekend: new, or already a student
+async function showStudents() {
+  const live = ticket();
+  page('Students', '<div class="empty">Loading…</div>');
+  const list = await guard(() => api.students()); if (!list || !live()) return;
+  const st = await guard(() => api.settings()); if (!st || !live()) return;
+  const lim = st.device_limit || 3;
+  const status = s => s.status === 'paused' ? ['paused', 'Paused'] : s.devices > 0 ? ['active', 'Active'] : s.code_expires ? ['sent', 'Code sent'] : ['none', 'No code'];
+  const draw = () => {
+    const f = filter.toLowerCase().replace(/\s/g, ''), shown = sortStudents(list).filter(s => (studentView === 'all' || viewOf(s) === studentView) && (!f || (s.name + s.phone).toLowerCase().replace(/\s/g, '').includes(f)));
+    document.getElementById('rows').innerHTML = shown.length ? shown.map(s => {
+      const [c, t] = status(s);
+      return `<button class="row" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0] || '?').toUpperCase()}</span><span class="rt"><b>${esc(s.name)}${s.source === 'event' ? ' <i class="tag">New</i>' : viewOf(s) === 'event' ? ' <i class="tag">Weekend</i>' : ''}</b>` +
+        `<span>${esc(fmtPhone(s.phone))} · devices ${s.devices} of ${lim}${s.devices >= lim ? ' · <b style="color:var(--bad);display:inline">Full</b>' : ''}${!s.devices && s.status !== 'paused' ? (s.code_expires ? ' · Not joined' : '') : ''}${s.signed_in_at ? '<br>Signed in ' + fmtWhen(s.signed_in_at) + (s.last_seen ? ' · last opened ' + fmtWhen(s.last_seen) : '') : studentSort !== 'az' && s.created_at ? '<br>Added ' + fmtWhen(s.created_at) + (s.last_seen ? ' · last opened ' + fmtWhen(s.last_seen) : '') : ''}</span></span><span class="st ${c}">${t}</span></button>`;
+    }).join('') : `<div class="empty">${filter ? 'No one matches “' + esc(filter) + '”' : studentView === 'event' ? 'No one has signed in with name and phone yet.' : list.length ? 'No one here yet.' : 'No students yet. Tap “Add student” to begin.'}</div>`;
+    on('#rows .row', 'click', e => showStudent(e.currentTarget.dataset.id));
+  };
+  page('Students', `<div class="stats"><div><b>${list.filter(s => s.status === 'active' && s.devices).length}</b><span>active</span></div>` +
+    `<div><b style="color:var(--label)">${list.filter(s => !s.devices).length}</b><span>not joined</span></div><div><b>${list.length}</b><span>students</span></div></div>` +
+    `<div class="seg">${[['all', 'Everyone'], ['event', 'This weekend (' + list.filter(s => viewOf(s) === 'event').length + ')'], ['admin', 'Not seen this weekend']].map(([k, t]) => `<button data-sv="${k}" class="${studentView === k ? 'on' : ''}">${t}</button>`).join('')}</div>` +
+    `<div class="seg" id="sortbar"><span style="align-self:center;font-size:13px;color:var(--muted);font-weight:600">Sort:</span>${[['az', 'A–Z'], ['new', 'Newest sign-up first'], ['old', 'First to sign up']].map(([k, t]) => `<button data-so="${k}" class="${studentSort === k ? 'on' : ''}">${t}</button>`).join('')}</div>` +
+    `<input class="search" id="q" type="search" placeholder="Search name or phone" value="${esc(filter)}"><div class="card list" id="rows"></div>` +
+    `<button class="btn acc" id="add">+ Add student</button><button class="btn line" id="csv" style="margin-top:10px">Download the list (Excel / CSV)</button>`);
+  draw();
+  on('[data-so]', 'click', e => { studentSort = e.currentTarget.dataset.so; document.querySelectorAll('[data-so]').forEach(b => b.classList.toggle('on', b.dataset.so === studentSort)); draw(); });
+  on('[data-sv]', 'click', e => { studentView = e.currentTarget.dataset.sv; document.querySelectorAll('[data-sv]').forEach(b => b.classList.toggle('on', b.dataset.sv === studentView)); draw(); });
+  document.getElementById('csv').onclick = () => {
+    const rows = [['Name', 'Phone', 'How they joined', 'Signed in with name + phone', 'Added on', 'Devices', 'Last opened', 'Status']].concat(sortStudents(list).filter(s => studentView === 'all' || viewOf(s) === studentView).map(s =>
+      [s.name, s.phone, s.source === 'event' ? 'New – name + phone (weekend)' : (s.by_name ? 'Existing student – signed in with name + phone' : (s.weekend ? 'Existing student – opened the app this weekend' : 'Existing student')), s.signed_in_at ? new Date(s.signed_in_at).toLocaleString('en-IN') : '', s.created_at ? new Date(s.created_at).toLocaleString('en-IN') : '', s.devices, s.last_seen ? new Date(s.last_seen).toLocaleString('en-IN') : '', s.status]));
+    const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'harinamadwar-people-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  };
+  document.getElementById('q').oninput = e => { filter = e.target.value; draw(); };
+  document.getElementById('add').onclick = () => showAdd();
+}
+
+// ---------------------------------------------------------------- C · add / edit student, invite code
+function showAdd(edit) {
+  ticket();
+  page(edit ? 'Edit student' : 'Add student', `
+    <label class="f">Full name<input id="n" maxlength="60" autocomplete="off" autocapitalize="words" value="${esc(edit ? edit.name : '')}"></label>
+    <label class="f">Phone number<input id="p" type="tel" inputmode="tel" maxlength="20" placeholder="+91 98xxx xxxxx" value="${esc(edit ? fmtPhone(edit.phone) : '')}"></label>
+    <label class="f">Note (optional)<input id="o" maxlength="200" autocomplete="off" value="${esc(edit ? edit.note : '')}"></label>
+    <div class="err" id="e"></div>
+    <button class="btn deep" id="go">${edit ? 'Save' : 'Create invite code'}</button>
+    ${edit ? '' : '<div class="hint">The code works once, on one phone or iPad, for 7 days. Each extra device needs its own code.</div>'}`,
+  { back: () => edit ? showStudent(edit.id) : go() });
+  document.getElementById('go').onclick = async () => {
+    const n = document.getElementById('n').value.trim(), p = document.getElementById('p').value.trim(), o = document.getElementById('o').value.trim();
+    if (!n) return (document.getElementById('e').textContent = 'Please write the name.');
+    if (!phoneOk(p)) return (document.getElementById('e').textContent = ERR.phone);
+    const btn = document.getElementById('go'); if (btn.disabled) return; btn.disabled = true;
+    let r; try { r = await guard(() => edit ? api.updateStudent(edit.id, n, p, o) : api.addStudent(n, p, o)); } finally { btn.disabled = false; }
+    if (!r) return;
+    if (!r.ok) return (document.getElementById('e').textContent = ERR[r.error] || 'Could not save.');
+    if (edit) { toast('Saved'); return showStudent(edit.id); }
+    showCode({ id: r.id, name: n, phone: p }, r);
+  };
+}
+
+function showCode(s, r) {
+  ticket();
+  const msg = `Hari Om ${s.name} 🙏\n\nYour Harinamadwar code: *${r.code}*\n\nIt works once, on one phone or iPad, until ${new Date(r.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.\n\n` +
+    `1. Open the Harinamadwar app${ANDROID_APP ? ' (Android: ' + ANDROID_APP + ')' : ''} (iPhone/iPad: ${IPHONE_APP})\n2. Enter your phone number and this code\n\nAfter that the app opens straight away, even without internet.`;
+  const wa = 'https://wa.me/' + (String(s.phone).replace(/\D/g, '').slice(-10).length === 10 ? '91' + String(s.phone).replace(/\D/g, '').slice(-10) : '') + '?text=' + encodeURIComponent(msg);
+  page('Invite code', `<div class="code-card"><div class="lbl" style="margin:0">INVITE CODE · ${esc(s.name.toUpperCase())} · DEVICE ${r.device_no}</div>
+    <div class="code">${esc(r.code)}</div><div class="hint">Unique to ${esc(s.name)} · works on one device only · valid ${r.days} days</div>
+    <div class="pair" style="width:100%"><a class="btn wa" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn line" id="cp">Copy</button></div></div>
+    <div class="hint">Please share it now. For safety the code is not shown again. If it is lost, create a new one; the old one then stops working.</div>
+    <button class="btn line" id="done">Done</button>`, { back: () => showStudent(s.id) });
+  document.getElementById('cp').onclick = () => navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in WhatsApp or SMS.'), () => toast(r.code));
+  document.getElementById('done').onclick = () => showStudent(s.id);
+}
+
+// ---------------------------------------------------------------- D · one student
+async function showStudent(id) {
+  const live = ticket();
+  page('Student', '<div class="empty">Loading…</div>', { back: go });
+  const list = await guard(() => api.students()); if (!list || !live()) return;
+  const s = list.find(x => x.id === id); if (!s) return go();
+  const [dev, set] = await Promise.all([api.devices(id), api.settings()]); if (!live()) return;
+  const lim = set.device_limit || 3, free = lim - dev.length, paused = s.status === 'paused';
+  page('Student', `<div class="head"><span class="av big">${esc(s.name.trim()[0] || '?').toUpperCase()}</span><span class="rt"><b>${esc(s.name)}</b>
+      <span>${esc(fmtPhone(s.phone))} · <b style="display:inline;font-size:14px;color:${paused ? 'var(--muted)' : 'var(--ok)'}">${paused ? 'Paused' : 'Active'}</b></span>${s.note ? `<span>${esc(s.note)}</span>` : ''}</span></div>
+    <div class="lbl">DEVICES · ${dev.length} OF ${lim} USED</div>
+    <div class="card list">${dev.map(d => `<div class="row dev">${/ipad|tablet/i.test(d.label) ? ICON.tablet : ICON.phone}<span class="rt"><b style="font-size:16px;color:var(--text)">${esc(d.label || 'Device')}</b><span>Last opened ${ago(d.last_seen)}</span></span>
+      <button class="btn bad small" data-dev="${esc(d.id)}" data-label="${esc(d.label || 'this device')}">Remove</button></div>`).join('')}
+      <div class="foot-note">${s.code_expires ? `A code is waiting to be used · ${daysLeft(s.code_expires)} days left · ` : ''}${free > 0 ? free + (free === 1 ? ' place' : ' places') + ' free · a new device needs its own code' : 'All places used · remove an old device to add a new one'}</div></div>
+    ${s.source === 'event' ? `<div class="lbl">WEEKEND SIGN-IN</div><div class="card" style="padding:14px 16px">Signed in with name and phone through the weekend link. <b>Their app locks when the weekend link is switched off.</b>
+      <button class="btn deep" id="kp" style="margin-top:12px">Keep access</button>
+      <div class="hint">For your regular users (for example iPhone users from before the weekend). They keep using the app on the phones they signed in on, even with the link off.</div></div>` : ''}
+    <div class="lbl">ACTIONS</div>
+    <button class="btn deep" id="nc" ${free > 0 ? '' : 'disabled'}>Create code for ${dev.length ? 'another' : 'the first'} device</button>
+    <button class="btn line" id="ps">${paused ? 'Resume access' : 'Pause access'}</button>
+    <button class="btn line" id="ed">Edit name or phone</button>
+    <button class="btn bad" id="rm">Remove student</button>
+    <div class="hint">Pausing keeps the student’s devices but locks the songs until resumed. Removing deletes the student and all devices.</div>`, { back: go });
+  document.getElementById('nc').onclick = async () => {
+    const r = await guard(() => api.newCode(id)); if (!r) return;
+    if (!r.ok) return toast(ERR[r.error] || 'Could not create a code.');
+    showCode(s, r);
+  };
+  document.getElementById('ps').onclick = async () => {
+    if (!paused && !(await ask(`Pause ${s.name}? Songs will be locked on all their devices until you resume.`, 'Pause access'))) return;
+    if (await act(() => api.setStatus(id, paused ? 'active' : 'paused'), paused ? 'Access resumed' : 'Access paused')) showStudent(id);
+  };
+  if (document.getElementById('kp')) document.getElementById('kp').onclick = async () => {
+    if (!(await ask(`Keep ${s.name} as a student? Their app keeps working when the weekend link is switched off.`, 'Keep access'))) return;
+    const r = await guard(() => api.keepStudent(id)); if (!r) return; if (!r.ok) return toast('Could not save. Please try again.'); toast('Kept as a student'); showStudent(id);
+  };
+  document.getElementById('ed').onclick = () => showAdd(s);
+  document.getElementById('rm').onclick = async () => {
+    if (!(await ask(`Remove ${s.name} and all their devices? This cannot be undone.`, 'Remove student', true))) return;
+    if (await act(() => api.removeStudent(id), 'Student removed')) go();
+  };
+  on('[data-dev]', 'click', async e => {
+    const b = e.currentTarget;
+    if (!(await ask(`Remove ${b.dataset.label}? The app on it will lock the next time it goes online.`, 'Remove device', true))) return;
+    if (await act(() => api.removeDevice(b.dataset.dev), 'Device removed')) showStudent(id);
+  });
+}
+
+
+// ---------------------------------------------------------------- the books: chapters, works, decades and song names, from the app's own files
+const BOOKS = {
+  dns: { name: 'Divya Nama Sankeertanam', short: 'Divya Nama', base: '', unit: 'Chapter', hash: '#song/' },
+  ashta: { name: 'Śrī Gīta Govindam', short: 'Gita Govindam', base: 'ashtapathy/', unit: 'Aṣṭapadi', hash: '#ashta/' },
+  ndp: { name: 'Naalaayira Divya Prabandham', short: 'Prabandham', base: 'prabandham/', unit: 'Work', hash: '#ndp/' },
+};
+// song names in the same language as the app (SCRUM-74): English, Tamil, Kannada or Sanskrit
+const ADM_LANGS = [['en', 'English'], ['ta', 'தமிழ்'], ['kn', 'ಕನ್ನಡ'], ['sa', 'संस्कृतम्']];
+let admLang = (() => { try { return localStorage.getItem('adm.lang') || 'en'; } catch (e) { return 'en'; } })();
+const langPicker = only => `<div class="lang-row"><span class="hint">Song names in</span>${ADM_LANGS.filter(([c]) => !only || only.includes(c)).map(([c, n]) => `<button class="lchip ${c === (only && !only.includes(admLang) ? only[0] : admLang) ? 'on' : ''}" data-al="${c}">${n}</button>`).join('')}</div>`;
+function wireLang(redraw) { on('[data-al]', 'click', e => { admLang = e.currentTarget.dataset.al; try { localStorage.setItem('adm.lang', admLang); } catch (x) {} redraw(); }); }
+function bookTree(text, withDecades) {
+  const out = []; let top = null, sub = null;
+  for (const line of String(text || '').replace(/\r/g, '').split('\n')) {
+    if (line.startsWith('## ')) { const [n, t] = line.slice(3).split('|').map(x => x.trim()); if (n === '0') { top = null; sub = null; continue; } top = { n, t, subs: [], songs: [] }; out.push(top); sub = null; }
+    else if (line.startsWith('### ') && withDecades) { const [n, t] = line.slice(4).split('|').map(x => x.trim()); sub = { n, t, songs: [] }; if (top) top.subs.push(sub); }
+    else if (line.startsWith('@@')) { const h = line.slice(2).split('|').map(x => x.trim()); if (!/\d/.test(h[0])) continue; const song = { n: h[0], title: h[4] || h[1] }; if (!top) { top = { n: '', t: '', subs: [], songs: [] }; out.push(top); } top.songs.push(song); if (sub) sub.songs.push(song); }
+  }
+  return out;
+}
+const treeCache = {};
+/** the book's tree with names in the chosen language (falls back to English where a name is missing) */
+async function loadTree(id, lang) {
+  const key = id + '/' + lang;
+  if (!treeCache[key]) treeCache[key] = (async () => {
+    const b = BOOKS[id], tree = bookTree(await appFile(b.base + 'songs.txt'), id === 'ndp');
+    if (lang === 'en') return tree;
+    const lt = (await appFile(b.base + 'songs_' + lang + '.txt')).replace(/\r/g, '');
+    const titles = new Map(), heads = new Map(), works = new Map();
+    for (const line of lt.split('\n')) {
+      if (line.startsWith('@@')) { const h = line.slice(2).split('|').map(x => x.trim()); if (h[1]) titles.set(h[0], h[1]); if (h[2]) works.set(h[0], h[2].replace(/\s+[\d-]+$/, '')); }
+      else if (line.startsWith('## ')) { const [n, t] = line.slice(3).split('|').map(x => x.trim()); if (!heads.has(n)) heads.set(n, t); }
+    }
+    return tree.map(c => ({ ...c, t: (id === 'ndp' ? works.get(c.songs[0] && c.songs[0].n) : heads.get(c.n)) || c.t,
+      subs: c.subs.map(d => ({ ...d, t: titles.get(d.songs[0] && d.songs[0].n) ? titles.get(d.songs[0].n).split(/\s+/).slice(0, 3).join(' ') : d.t, songs: d.songs.map(x => ({ ...x, title: titles.get(x.n) || x.title })) })),
+      songs: c.songs.map(x => ({ ...x, title: titles.get(x.n) || x.title })) }));
+  })();
+  return treeCache[key];
+}
+// "22.7" = Divya Nama (as before); other books carry their name: "ashta:3", "ndp:86"
+const refOf = (id, n) => id === 'dns' ? n : id + ':' + n;
+const parseRef = r => { const i = r.indexOf(':'); return i > 0 && BOOKS[r.slice(0, i)] ? { id: r.slice(0, i), n: r.slice(i + 1) } : { id: 'dns', n: r }; };
+
+// ---------------------------------------------------------------- the song picker (Satsangs and Learn): book → whole book / chapter / work / decade → tick many songs
+// ps = { bk, chap, dec, sel, ly }: chap or dec '*' = everything; sel = ticked but not yet added (kept while moving between chapters and books)
+const newPick = () => ({ bk: 'dns', chap: '*', dec: '*', sel: new Set(), ly: 0 });
+function pickerGroups(trees, ps) {
+  const tree = trees[ps.bk];
+  if (ps.chap !== '*' && !tree.find(x => x.n === ps.chap)) ps.chap = '*';
+  const c = ps.chap === '*' ? null : tree.find(x => x.n === ps.chap);
+  if (c && c.subs.length && ps.dec !== '*' && !c.subs.find(x => x.n === ps.dec)) ps.dec = '*';
+  const d = c && c.subs.length && ps.dec !== '*' ? c.subs.find(x => x.n === ps.dec) : null;
+  const lab = x => (ps.bk === 'ashta' ? BOOKS.ashta.unit + ' ' + x.n + ' · ' : x.n + '. ') + x.t;
+  const groups = ps.chap === '*' ? tree.map(x => ({ key: x.n, label: lab(x), songs: x.songs }))
+    : d ? [{ key: '', label: '', songs: d.songs }]
+    : c && c.subs.length ? c.subs.map(x => ({ key: x.n, label: x.n + ' · ' + x.t, songs: x.songs }))
+    : [{ key: '', label: '', songs: c ? c.songs : [] }];
+  return { tree, c, groups };
+}
+function pickerHtml(trees, ps, picked, title, addLabel) {
+  const { tree, c, groups } = pickerGroups(trees, ps), bk = ps.bk, unit = BOOKS[bk].unit;
+  const all = bk === 'ashta' ? 'aṣṭapadis' : bk === 'ndp' ? 'works' : 'chapters';
+  const count = bk === 'ndp' ? tree.reduce((k, x) => k + x.songs.length, 0) + ' pāsurams' : 'whole book';
+  const songRow = x => { const r = refOf(bk, x.n), has = picked.includes(r);
+    return `<label class="pk-row ${has ? 'has' : ''}"><input type="checkbox" data-pk="${esc(r)}" ${has ? 'checked disabled' : ps.sel.has(r) ? 'checked' : ''}><span class="pk-no">${esc(x.n)}</span><span class="pk-t">${esc(x.title)}</span>${has ? '<span class="pk-tag">In list</span>' : ''}</label>`; };
+  return `<div class="card add-box" data-add="${esc(addLabel)}"><div class="lbl" style="margin:0">${title}</div>
+    <label class="f">Book<select id="bk">${Object.entries(BOOKS).map(([id, b]) => `<option value="${id}" ${id === bk ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
+    <label class="f">${unit}<select id="ch"><option value="*" ${ps.chap === '*' ? 'selected' : ''}>All ${all} (${count})</option>${tree.map(x => `<option value="${esc(x.n)}" ${x.n === ps.chap ? 'selected' : ''}>${esc(x.n)}. ${esc(x.t)}</option>`).join('')}</select></label>
+    ${c && c.subs.length ? `<label class="f">Decade<select id="dc"><option value="*" ${ps.dec === '*' ? 'selected' : ''}>All decades (${c.songs.length} pāsurams)</option>${c.subs.map(x => `<option value="${esc(x.n)}" ${x.n === ps.dec ? 'selected' : ''}>${esc(x.n)} · ${esc(x.t)}</option>`).join('')}</select></label>` : ''}
+    <div class="pk-bar"><button class="btn line small" id="pa">Select all</button><button class="btn line small" id="pn">Clear</button><span class="pk-n" id="pc"></span></div>
+    <div class="pk-list" id="pk">${groups.map(g => g.label
+      ? `<label class="pk-row pk-ch"><input type="checkbox" data-grp="${esc(g.key)}"><span class="pk-t">${esc(g.label)}</span><span class="pk-c">${g.songs.length}</span></label>${g.songs.map(songRow).join('')}`
+      : g.songs.map(songRow).join('')).join('') || '<div class="empty">No songs here.</div>'}</div>
+    <div class="hint">Tick a ${groups.some(g => g.label) ? 'heading to take all its songs' : 'song'}, or use Select all, then untick the ones you don’t want. Ticks are kept when you change the ${unit.toLowerCase()} or the book.</div>
+    <button class="btn deep" id="ad"></button></div>`;
+}
+/** Ticking never redraws the page (no jump, no flicker). add(refs) gets the ticked songs in book order; redraw() is called after a book/chapter change. */
+function wirePicker(trees, ps, picked, add, redraw) {
+  const { groups } = pickerGroups(trees, ps), bk = ps.bk, pk = document.getElementById('pk');
+  const label = document.querySelector('[data-add]').dataset.add;
+  if (ps.ly) pk.scrollTop = ps.ly;
+  pk.addEventListener('scroll', () => { ps.ly = pk.scrollTop; }, { passive: true });
+  const shown = groups.flatMap(g => g.songs.map(x => refOf(bk, x.n)));
+  const sync = () => {
+    pk.querySelectorAll('[data-grp]').forEach(b => { const g = groups.find(x => x.key === b.dataset.grp), free = g.songs.map(x => refOf(bk, x.n)).filter(r => !picked.includes(r)), n = free.filter(r => ps.sel.has(r)).length;
+      b.checked = free.length > 0 && n === free.length; b.indeterminate = n > 0 && n < free.length; b.disabled = !free.length; });
+    const here = shown.filter(r => ps.sel.has(r)).length, all = ps.sel.size;
+    document.getElementById('pc').textContent = all ? here + ' ticked here' + (all > here ? ' · ' + all + ' in all' : '') : '';
+    const ad = document.getElementById('ad'); ad.disabled = !all; ad.textContent = all ? `+ Add ${all} song${all > 1 ? 's' : ''} ${label}` : '+ Add ' + label;
+  };
+  pk.addEventListener('change', ev => { const b = ev.target;
+    if (b.dataset.pk) { b.checked ? ps.sel.add(b.dataset.pk) : ps.sel.delete(b.dataset.pk); }
+    else if (b.dataset.grp !== undefined) { const g = groups.find(x => x.key === b.dataset.grp); g.songs.forEach(x => { const r = refOf(bk, x.n); if (picked.includes(r)) return; b.checked ? ps.sel.add(r) : ps.sel.delete(r); const el = pk.querySelector(`[data-pk="${CSS.escape(r)}"]`); if (el) el.checked = b.checked; }); }
+    sync(); });
+  document.getElementById('pa').onclick = () => { shown.forEach(r => { if (!picked.includes(r)) ps.sel.add(r); }); pk.querySelectorAll('[data-pk]:not(:disabled)').forEach(b => { b.checked = true; }); sync(); };
+  document.getElementById('pn').onclick = () => { shown.forEach(r => ps.sel.delete(r)); pk.querySelectorAll('[data-pk]:not(:disabled)').forEach(b => { b.checked = false; }); sync(); };
+  sync();
+  const fresh = () => { ps.ly = 0; };
+  document.getElementById('bk').onchange = ev => { ps.bk = ev.target.value; ps.chap = '*'; ps.dec = '*'; fresh(); redraw(); };
+  document.getElementById('ch').onchange = ev => { ps.chap = ev.target.value; ps.dec = '*'; fresh(); redraw(); };
+  const dc = document.getElementById('dc'); if (dc) dc.onchange = ev => { ps.dec = ev.target.value; fresh(); redraw(); };
+  const ids = Object.keys(BOOKS);
+  const order = r => { const { id, n } = parseRef(r); let k = 0; for (const c of trees[id]) for (const x of c.songs) { if (x.n === n) return ids.indexOf(id) * 1e6 + k; k++; } return 9e9; };
+  document.getElementById('ad').onclick = () => { const refs = [...ps.sel].filter(r => !picked.includes(r)).sort((a, b) => order(a) - order(b));
+    if (!refs.length) return; ps.sel = new Set(); add(refs); toast(refs.length + (refs.length > 1 ? ' songs' : ' song') + ' added to the list'); };
+}
+/** "3 ticked songs are not added yet – save anyway?" */
+async function tickedNotAdded(ps) { const n = ps.sel.size; return !n || await ask(`${n} ticked song${n > 1 ? 's are' : ' is'} not added to the list yet. Save without ${n > 1 ? 'them' : 'it'}?`, 'Save anyway'); }
+
+// ---------------------------------------------------------------- Learn: this week's songs from any book, chosen from drop-downs and put in order
+let learnDraft = null;
+async function showLearnEditor(st, tabs, wire, note, live) {
+  const trees = {}; for (const id of Object.keys(BOOKS)) trees[id] = await loadTree(id, admLang);
+  if (!live()) return;
+  const find = r => { const { id, n } = parseRef(r); for (const c of trees[id]) { const x = c.songs.find(s => s.n === n); if (x) return { ...x, id, chap: (id === 'dns' ? c.n + '. ' : '') + c.t, book: BOOKS[id].short }; } return null; };
+  // unsaved changes survive a switch of language
+  let picked = learnDraft ? learnDraft.picked : String(st.practice_songs || '').split(/[,\s]+/).filter(r => r && find(r));
+  let { ps, dirty } = learnDraft || { ps: newPick(), dirty: false };
+  picked = picked.filter(r => find(r));
+  let first = true;
+  const draw = () => {
+    const y = first ? admKeepY : scrollY; first = false; admKeepY = 0;   // a drop-down change must not jump to the top
+    learnDraft = dirty || ps.sel.size ? { picked, ps, dirty } : null;
+    page('App content', tabs + langPicker() + `<label class="f">Google Meet link for the daily session<input id="mu" value="${esc(st.meet_url || '')}"></label>
+      ${pickerHtml(trees, ps, picked, '1 · CHOOSE THIS WEEK’S SONGS', 'to this week’s songs')}
+      <div class="lbl">2 · THIS WEEK’S SONGS · ${picked.length}</div>
+      <div class="card q-list" id="ql">${picked.length ? picked.map((r, i) => { const x = find(r); return `<div class="q-row" data-i="${i}">
+          <span class="q-grip" title="Drag to move" aria-label="Drag to move">${ICON.grip}</span>
+          <span class="q-no">${esc(x.n)}</span><span class="rt"><b>${esc(x.title)}</b><span>${esc(x.book + ' · ' + x.chap)}</span></span>
+          <button class="q-btn" data-up="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>${ICON.up}</button><button class="q-btn" data-dn="${i}" aria-label="Move down" ${i < picked.length - 1 ? '' : 'disabled'}>${ICON.down}</button>
+          <button class="q-btn x" data-rm="${i}" aria-label="Remove">${ICON.x}</button></div>`; }).join('')
+        : '<div class="empty">No songs chosen yet. Choose them above; they are added in book order and you can then move them.</div>'}</div>
+      <div class="hint">Drag ☰ or use the arrows to change the order.</div>
+      <button class="btn deep" id="sv">${dirty ? 'Save changes' : 'Save'}</button>` + note);
+    wire(); wireLang(() => { admKeepY = scrollY; learnDraft = { picked, ps, dirty }; showContent(); });
+    if (y) scrollTo(0, y);
+    wirePicker(trees, ps, picked, refs => { picked.push(...refs); dirty = true; draw(); }, draw);
+    on('[data-up]', 'click', e => { const i = +e.currentTarget.dataset.up; [picked[i - 1], picked[i]] = [picked[i], picked[i - 1]]; dirty = true; draw(); });
+    on('[data-dn]', 'click', e => { const i = +e.currentTarget.dataset.dn; [picked[i + 1], picked[i]] = [picked[i], picked[i + 1]]; dirty = true; draw(); });
+    on('[data-rm]', 'click', e => { picked.splice(+e.currentTarget.dataset.rm, 1); dirty = true; draw(); });
+    dragToReorder(document.getElementById('ql'), (from, to) => { const [m] = picked.splice(from, 1); picked.splice(to, 0, m); dirty = true; draw(); });
+    document.getElementById('sv').onclick = async () => {
+      if (!(await tickedNotAdded(ps))) return;
+      const ok = await guard(async () => { await api.setSetting('meet_url', document.getElementById('mu').value.trim()); await api.setSetting('practice_songs', picked.join(',')); return true; });
+      if (ok) { dirty = false; ps.sel = new Set(); toast('Saved · the app shows them in this order'); draw(); }
+    };
+  };
+  draw();
+}
+// press and hold the ≡ handle, then slide up or down (like a music app's queue)
+function dragToReorder(list, done) {
+  if (!list) return;
+  list.querySelectorAll('.q-grip').forEach(g => g.addEventListener('pointerdown', e => {
+    const row = g.closest('.q-row'), rows = [...list.querySelectorAll('.q-row')], from = rows.indexOf(row), h = row.offsetHeight, y0 = e.clientY;
+    let to = from; row.classList.add('lift'); g.setPointerCapture(e.pointerId); e.preventDefault();
+    const move = ev => {
+      const dy = ev.clientY - y0; row.style.transform = `translateY(${dy}px)`;
+      to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / h)));
+      rows.forEach((r, i) => { if (r === row) return; r.style.transform = (i > from && i <= to) ? `translateY(${-h}px)` : (i < from && i >= to) ? `translateY(${h}px)` : ''; });
+    };
+    const up = () => { g.removeEventListener('pointermove', move); rows.forEach(r => { r.style.transform = ''; r.classList.remove('lift'); }); if (to !== from) done(from, to); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up, { once: true }); g.addEventListener('pointercancel', up, { once: true });
+  }));
+}
+
+// ---------------------------------------------------------------- Recordings: what still needs audio, record or upload it, listen, mark it complete
+// SCRUM-101: true when a recording is much quieter than our older recordings (peak under 30 % of full volume)
+async function quietCheck(blob) {
+  try { const ab = await new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100).decodeAudioData(await blob.arrayBuffer());
+    let pk = 0; for (let c = 0; c < ab.numberOfChannels; c++) { const ch = ab.getChannelData(c); for (let i = 0; i < ch.length; i += 7) pk = Math.max(pk, Math.abs(ch[i])); } return pk < 0.3;
+  } catch (e) { return false; }
+}
+const recUrl = r => r.url || (SUPABASE_URL + '/storage/v1/object/public/recordings/' + r.path.split('/').map(encodeURIComponent).join('/') + '?v=' + Date.parse(r.at || 0));
+let recOpen = {}, recShowDone = false;
+const player = new Audio(); let playingKey = '';
+player.onended = player.onpause = () => { if (player.ended || player.paused) { playingKey = ''; document.querySelectorAll('[data-lis].on').forEach(b => { b.classList.remove('on'); b.innerHTML = ICON.play + 'Listen'; }); } };
+async function showRecordings(tabs, wire, live) {
+  const ids = Object.keys(BOOKS);
+  const recLang = admLang === 'ta' ? 'ta' : 'en';   // Recordings: English or Tamil names only
+  const [trees, audios, recs] = await Promise.all([Promise.all(ids.map(id => loadTree(id, recLang))), Promise.all(ids.map(id => appFile(BOOKS[id].base + 'audio.txt'))), guard(() => api.recordings())]);
+  if (!recs || !live()) return;
+  const recOf = (b, n) => recs.find(r => r.book === b && r.number === n);
+  const appAudio = {}; ids.forEach((id, i) => { const m = new Map(); audios[i].replace(/\r/g, '').split('\n').forEach(l => { const k = l.indexOf('|'); if (k > 0 && !l.startsWith('#')) m.set(l.slice(0, k).trim(), l.slice(k + 1).trim()); }); appAudio[id] = m; });
+  const books = ids.map((id, i) => {
+    const tree = trees[i], has = appAudio[id];
+    const need = x => !has.has(x.n) && !((recOf(id, x.n) || {}).status === 'complete');
+    const total = tree.reduce((k, c) => k + c.songs.length, 0), left = tree.reduce((k, c) => k + c.songs.filter(need).length, 0);
+    return { id, ...BOOKS[id], tree, has, need, total, left };
+  });
+  const listenUrl = (b, n) => { const r = recOf(b.id, n); if (r) return recUrl(r); const p = b.has.get(n); return p ? (/^https?:/.test(p) ? p : APP_BASE + b.base + p.split('/').map(encodeURIComponent).join('/')) : ''; };
+  const songRow = (b, x) => {
+    const r = recOf(b.id, x.n), done = r ? r.status === 'complete' : b.has.has(x.n), url = listenUrl(b, x.n), key = b.id + '|' + x.n;
+    const tag = r && r.status === 'complete' ? '<span class="rtag ok">New recording · in the app</span>' : r ? '<span class="rtag up">New recording · not marked complete</span>' : b.has.has(x.n) ? '<span class="rtag ok">Has audio</span>' : '<span class="rtag no">No audio yet</span>';
+    return `<div class="rec-row ${done ? 'done' : ''}" id="r-${b.id}-${esc(x.n)}"><div class="rec-t"><b>${esc(x.n)}</b> ${esc(x.title)} ${tag}</div>
+      <div class="rec-act">` +
+      (url ? `<button class="ra lis ${playingKey === key ? 'on' : ''}" data-lis="${esc(key)}" data-url="${esc(url)}">${playingKey === key ? ICON.stop + 'Stop' : ICON.play + 'Listen'}</button>`
+           : `<button class="ra lis" disabled title="No audio yet">${ICON.play}Listen</button>`) +
+      `<button class="ra rec" data-rec="${esc(key)}">${ICON.mic}${done ? 'Re-record' : 'Record'}</button><button class="ra" data-upl="${esc(key)}">${ICON.upload}Upload</button>` +
+      (r && r.status !== 'complete' ? `<button class="ra ok" data-done="${esc(key)}">${ICON.check}Complete</button>` : '') + '</div></div>';
+  };
+  const group = (b, key, label, sub, items, inner) => {
+    const left = items.filter(b.need).length;   // every song is listed, so any song can be re-recorded
+    return `<details class="rec-g" data-k="${esc(key)}" ${recOpen[key] ? 'open' : ''}><summary><span class="rt"><b>${esc(label)}</b><span>${esc(sub)}</span></span><span class="pn ${left ? '' : 'done'}">${left || '✓'}</span></summary>${recOpen[key] ? inner() : ''}</details>`;
+  };
+  const body = b => b.tree.map(c => {
+    const show = l => l;
+    if (c.subs.length) return group(b, b.id + c.n, c.n + '. ' + c.t, c.songs.length + ' pāsurams · ' + c.subs.length + ' decades', c.songs, () => c.subs.map(d => group(b, b.id + c.n + '/' + d.n, d.n + '  ' + d.t, d.songs[0].n + '–' + d.songs[d.songs.length - 1].n, d.songs, () => show(d.songs).map(x => songRow(b, x)).join(''))).join(''));
+    const label = b.id === 'ashta' ? 'Aṣṭapadi ' + c.n : (b.id === 'dns' ? 'Chapter ' : '') + c.n + '. ' + c.t;
+    return group(b, b.id + c.n, label, c.songs.length + (b.id === 'ndp' ? ' pāsurams' : ' songs'), c.songs, () => show(c.songs).map(x => songRow(b, x)).join(''));
+  }).join('');
+  const draw = () => {
+    page('App content', tabs + langPicker(['en', 'ta']) + `<div class="stats">${books.map(b => `<div><b>${b.left}</b><span>${esc(b.short)}<br>to record, of ${b.total}</span></div>`).join('')}</div>
+` +
+      books.map(b => `<details class="card pend rec-book" data-k="${b.id}" ${recOpen[b.id] ? 'open' : ''}><summary><span class="rt"><b>${esc(b.short)} · recordings</b><span>All ${b.total} songs · ${b.left} with no audio yet</span></span><span class="pn ${b.left ? '' : 'done'}">${b.left || '✓'}</span></summary>${recOpen[b.id] ? body(b) : ''}</details>`).join('') +
+      '<div class="hint">Every song is here. Tap Listen to hear what the app plays now. Record or upload a new one (it replaces the old one), listen to check it, then tap Complete: from then on the app plays the new recording.</div><input type="file" id="fp" accept="audio/*" class="hidden">');
+    wire(); wireLang(() => { admKeepY = scrollY; showContent(); });
+    if (admKeepY) { scrollTo(0, admKeepY); admKeepY = 0; }
+    document.querySelectorAll('details[data-k]').forEach(d => d.addEventListener('toggle', () => { if (!!recOpen[d.dataset.k] === d.open) return; recOpen[d.dataset.k] = d.open; redraw(); }));
+    on('[data-lis]', 'click', e => {
+      const btn = e.currentTarget, k = btn.dataset.lis;
+      if (playingKey === k) { player.pause(); return; }
+      player.pause(); playingKey = k; player.src = btn.dataset.url;
+      player.play().then(() => { document.querySelectorAll('[data-lis].on').forEach(b => { b.classList.remove('on'); b.innerHTML = ICON.play + 'Listen'; }); playingKey = k; btn.classList.add('on'); btn.innerHTML = ICON.stop + 'Stop'; })
+        .catch(() => { playingKey = ''; toast('Could not play this recording.'); });
+    });
+    on('[data-rec]', 'click', e => { const [b, n] = e.currentTarget.dataset.rec.split('|'); replaceOk(b, n).then(ok => ok && recordSheet(b, n, save)); });
+    on('[data-upl]', 'click', e => { const [b, n] = e.currentTarget.dataset.upl.split('|'); replaceOk(b, n).then(ok => { if (!ok) return; const fp = document.getElementById('fp'); fp.onchange = () => fp.files[0] && save(b, n, fp.files[0]); fp.value = ''; fp.click(); }); });
+    on('[data-done]', 'click', async e => {
+      const [b, n] = e.currentTarget.dataset.done.split('|');
+      if (!(await ask(`Mark ${n} as complete? From now on the app plays this new recording.`, 'Mark complete'))) return;
+      const ok = await guard(async () => { await api.completeRecording(b, n); return true; }); if (!ok) return;
+      const r = recOf(b, n); if (r) r.status = 'complete';
+      const bk = books.find(x => x.id === b); bk.left = bk.tree.reduce((k, c) => k + c.songs.filter(bk.need).length, 0);
+      toast(n + ' marked complete'); redraw();
+    });
+  };
+  const redraw = () => { const y = scrollY; draw(); scrollTo(0, y); };
+  // re-recording over a song that already has audio: warn first
+  async function replaceOk(b, n) {
+    const r = recOf(b, n), bk = books.find(x => x.id === b);
+    if (!r && !bk.has.has(n)) return true;
+    const what = (r && r.status === 'complete') || (!r && bk.has.has(n)) ? 'a completed recording that is already playing in the app' : 'a recording uploaded' + (r.by_email || r.by ? ' by ' + (r.by_email || r.by).split('@')[0] : '') + ' ' + ago(Date.parse(r.at) || r.at);
+    return ask(`⚠️ ${n} already has ${what}. The new recording will replace it. Do you want to continue?`, 'Yes, replace it', true);
+  }
+  async function save(b, n, blob) {
+    toast('Uploading…'); const ok = await guard(async () => { await api.saveRecording(b, n, blob); return true; }); if (!ok) return false;
+    const fresh = await guard(() => api.recordings()); if (fresh) { recs.length = 0; recs.push(...fresh); }
+    toast('Saved. Tap Listen to check it, then Complete.'); redraw();
+    return true;
+  }
+  draw();
+}
+// the words of one song from the app's own files (English or Tamil)
+const lyricCache = {};
+async function lyricsOf(book, number, lang) {
+  const f = BOOKS[book].base + (lang === 'ta' ? 'songs_ta.txt' : 'songs.txt');
+  const t = lyricCache[f] || (lyricCache[f] = (await appFile(f)).replace(/\r/g, ''));
+  const blocks = t.split(/\n(?=@@)/);
+  const b = blocks.find(x => { const h = x.match(/^@@\s*([^|\n]+?)\s*\|/); return h && h[1] === number; });
+  if (!b) return null;
+  const lines = b.split('\n'), h = lines[0].slice(2).split('|').map(x => x.trim());
+  const body = lines.slice(1).join('\n').split(/\n##/)[0].replace(/^\s+|\s+$/g, '');
+  return { title: h[4] || h[1] || '', text: body };
+}
+let lyrLang = (() => { try { return localStorage.getItem('adm.lyrLang') || 'ta'; } catch (e) { return 'ta'; } })();
+let lyrSize = (() => { try { return +localStorage.getItem('adm.lyrSize') || 21; } catch (e) { return 21; } })();
+function recordSheet(book, number, save) {
+  const d = document.createElement('div'); d.className = 'ask';
+  d.innerHTML = `<div class="ask-box rec-sheet lyr">
+    <div class="ly-top"><div class="ly-h"><b>${esc(number)}</b> <span id="lt"></span></div><button class="ly-x" id="rc" aria-label="Close">${ICON.x}</button></div>
+    <div class="ly-tools"><span class="lang-row" style="margin:0">${[['ta', 'தமிழ்'], ['en', 'English']].map(([c, n]) => `<button class="lchip ${c === lyrLang ? 'on' : ''}" data-ll="${c}">${n}</button>`).join('')}</span>
+      <span class="ly-size"><button class="lchip" id="ls" aria-label="Smaller words">A−</button><button class="lchip" id="lb" aria-label="Bigger words">A+</button></span></div>
+    <div class="ly-text" id="lx">Loading the words…</div>
+    <div class="ly-bar"><div class="rec-time" id="rt">0:00</div>
+      <button class="rec-big" id="rb" aria-label="Start recording"><span></span></button>
+      <div class="hint" id="rh">Tap the red button to start · the words stay on screen</div>
+      <audio id="ra" controls class="hidden"></audio><button class="btn deep hidden" id="rs">Save recording</button></div></div>`;
+  document.body.appendChild(d);
+  let mr = null, chunks = [], t0 = 0, tick = null, blob = null, lock = null;
+  const $ = id => d.querySelector('#' + id);
+  const showWords = async () => {
+    $('lx').style.fontSize = lyrSize + 'px';
+    const w = await lyricsOf(book, number, lyrLang) || (lyrLang === 'ta' ? await lyricsOf(book, number, 'en') : null);
+    $('lt').textContent = w ? w.title : '';
+    $('lx').textContent = w && w.text ? w.text : 'The words of this song are not in the app yet.';
+  };
+  showWords();
+  d.querySelectorAll('[data-ll]').forEach(b => b.onclick = () => { lyrLang = b.dataset.ll; try { localStorage.setItem('adm.lyrLang', lyrLang); } catch (e) {} d.querySelectorAll('[data-ll]').forEach(x => x.classList.toggle('on', x === b)); showWords(); });
+  const size = k => { lyrSize = Math.max(15, Math.min(34, lyrSize + k)); try { localStorage.setItem('adm.lyrSize', lyrSize); } catch (e) {} $('lx').style.fontSize = lyrSize + 'px'; };
+  $('ls').onclick = () => size(-2); $('lb').onclick = () => size(2);
+  const done = () => { clearInterval(tick); if (lock) { lock.release().catch(() => {}); lock = null; } };
+  $('rc').onclick = () => { if (mr && mr.state === 'recording') mr.stop(); done(); d.remove(); };
+  $('rb').onclick = async () => {
+    if (mr && mr.state === 'recording') { mr.stop(); return; }
+    try {
+      // SCRUM-101: record only as M4A (AAC), the format every iPhone and Android phone plays cleanly.
+      // WebM/Opus (what Chrome and newer iPhones pick by default) sounded distorted on iPhones and has no length on iPhone recordings.
+      const mt = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+      if (!mt) { $('rh').textContent = 'This phone’s browser can’t make a recording that plays well on iPhones. Please record with the phone’s voice recorder app, then use Upload on this song.'; return; }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+      mr = new MediaRecorder(stream, { mimeType: mt, audioBitsPerSecond: 128000 }); chunks = [];
+      mr.ondataavailable = e => chunks.push(e.data);
+      mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); done(); blob = new Blob(chunks, { type: (mr.mimeType || 'audio/mp4').split(';')[0] }); $('ra').src = URL.createObjectURL(blob); $('ra').classList.remove('hidden'); $('rs').classList.remove('hidden'); $('rb').classList.remove('on'); d.querySelector('.lyr').classList.remove('live'); $('rh').textContent = 'Listen, then save · or tap red to record again';
+        quietCheck(blob).then(q => { if (q) $('rh').textContent = 'This recording is very quiet. Hold the phone a little closer and record again, or Save if it sounds fine.'; }); };
+      mr.start(); t0 = Date.now(); $('rb').classList.add('on'); d.querySelector('.lyr').classList.add('live'); $('rh').textContent = 'Recording… tap to stop'; $('ra').classList.add('hidden'); $('rs').classList.add('hidden');
+      try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}   // keep the screen on while singing
+      tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('rt').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 250);
+    } catch (e) { toast('Please allow the microphone for this page.'); }
+  };
+  // the sheet (and the recording) stays until the upload has worked, so a failed upload can be tried again without singing again
+  $('rs').onclick = async () => { const b = $('rs'); b.disabled = true; const ok = await save(book, number, blob); b.disabled = false;
+    if (ok) d.remove(); else $('rh').textContent = 'Not uploaded – your recording is still here. Check the internet and tap Save again.'; };
+}
+
+// ---------------------------------------------------------------- E · app content
+let ctab = 'satsangs';
+let admKeepY = 0;   // a language switch keeps the page where it was
+async function showContent() {
+  const live = ticket();
+  const tabs = `<div class="tabs">${[['satsangs', 'Satsangs'], ['learn', 'Learn'], ['recordings', 'Recordings'], ['thoughts', 'Thoughts']].map(([k, t]) => `<button class="tab ${ctab === k ? 'on' : ''}" data-ct="${k}">${t}</button>`).join('')}</div>`;
+  const wire = () => on('[data-ct]', 'click', e => { ctab = e.currentTarget.dataset.ct; showContent(); });
+  page('App content', tabs + '<div class="empty">Loading…</div>'); wire();
+  const note = '<div class="hint">Changes reach every phone the next time the app opens online.</div>';
+  if (ctab === 'satsangs') {
+    const ev = await guard(() => api.events()); if (!ev || !live()) return;
+    const today = new Date().toISOString().slice(0, 10);
+    page('App content', tabs + `<div class="lbl">UPCOMING SATSANGS</div>` +
+      (ev.filter(e => e.last_day >= today).map(e => `<button class="card item" data-ev="${esc(e.id)}"><span class="t"><b>${esc(e.name)}</b><span>Edit</span></span><span class="s">${esc(e.when_text)} · at ${esc(e.place)}${e.songs ? ' · ' + e.songs.split(',').filter(Boolean).length + ' songs' : ''}${e.live_url ? ' · live link' : ''}</span></button>`).join('') || '<div class="empty">No upcoming satsangs.</div>') +
+      `<button class="btn line" id="ae">+ Add satsang</button>` +
+      (ev.some(e => e.last_day < today) ? `<div class="lbl">PAST (HIDDEN IN THE APP)</div>` + ev.filter(e => e.last_day < today).reverse().slice(0, 5).map(e => `<button class="card item" data-ev="${esc(e.id)}"><span class="t"><b style="color:var(--muted)">${esc(e.name)}</b><span>Edit</span></span><span class="s">${esc(e.when_text)}</span></button>`).join('') : '') + note);
+    wire();
+    on('[data-ev]', 'click', e => showEvent(ev.find(x => x.id === e.currentTarget.dataset.ev)));
+    document.getElementById('ae').onclick = () => showEvent(null);
+  } else if (ctab === 'learn') {
+    const st = await guard(() => api.settings()); if (!st || !live()) return;
+    await showLearnEditor(st, tabs, wire, note, live);
+  } else if (ctab === 'recordings') {
+    showRecordings(tabs, wire, live);
+  } else {
+    const [th, rx] = await Promise.all([guard(() => api.thoughts()), api.reactions().catch(() => [])]); if (!th || !live()) return;
+    const rxOf = n => (rx || []).filter(r => r.tfd === n).map(r => r.emoji + ' ' + r.n).join('  ');
+    page('App content', tabs + `<button class="btn acc" id="at">+ New Thought for the Day</button>` +
+      th.map(t => `<button class="card item" data-th="${t.number}"><span class="t"><b>TFD ${t.number} · ${esc(t.title)}</b><span>Edit</span></span><span class="s">${esc(t.series)}${t.published ? '' : ' · not published'}${rxOf(t.number) ? ' · ' + esc(rxOf(t.number)) : ''}</span></button>`).join('') + note);
+    wire();
+    on('[data-th]', 'click', e => showThought(th.find(x => x.number === +e.currentTarget.dataset.th)));
+    thoughtNos = new Set(th.map(x => x.number));
+    document.getElementById('at').onclick = () => showThought(null, th.length ? th[0].number + 1 : 1);
+  }
+}
+
+// SCRUM-97: tidy a pasted song – no spaces at the ends of lines, at most one empty line between verses
+const tidyLyrics = t => String(t || '').replace(/\r/g, '').split('\n').map(x => x.replace(/^[ \t ]+|[ \t ]+$/g, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+const lyricLines = t => String(t || '').split('\n').filter(x => x.trim()).length;
+async function showEvent(e, keepState) {
+  ticket();
+  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const trees = {}; for (const id of Object.keys(BOOKS)) trees[id] = await loadTree(id, admLang);
+  // other songs (not in the app) are kept by the admin page, so they can be used again: "other:<id>" in the list
+  const others = (await guard(() => api.otherSongs())) || [];
+  const oById = new Map(others.map(o => [o.id, o]));
+  const find = r => {
+    if (r.startsWith('other:')) { const o = oById.get(r.slice(6)); return o ? { ...o, other: true } : null; }
+    const { id, n } = parseRef(r); for (const c of trees[id]) { const x = c.songs.find(s => s.n === n); if (x) return { ...x, id, chap: (id === 'dns' ? c.n + '. ' : '') + c.t, book: BOOKS[id].short }; } return null; };
+  let f = { nm: e ? e.name : '', pl: e ? e.place : '', d1: e ? (e.first_day || e.last_day) : '', d2: e ? e.last_day : '', wt: e ? e.when_text : '', yt: e ? (e.live_url || '') : '' };
+  // chap/dec '*' = the whole book / the whole work. sel = songs ticked but not yet added (kept while moving between chapters and books)
+  let picked = String((e && e.songs) || '').split(/[,\s]+/).filter(r => r && find(r)), ps = newPick(), first = true;
+  const blankOther = () => ({ id: null, lib: '', title: '', about: '', lyrics: '', editing: false, err: '' });
+  let of = blankOther();   // the other-song card
+  if (keepState) { f = keepState.f; picked = keepState.picked; ps = keepState.ps; if (keepState.of) of = keepState.of; }   // after a language switch
+  const keep = () => {
+    for (const k of ['nm', 'pl', 'd1', 'd2', 'wt', 'yt']) { const el = document.getElementById(k); if (el) f[k] = el.value; }
+    const v = id => { const el = document.getElementById(id); return el ? el.value : null; };
+    if (v('on') !== null) { of.title = v('on'); of.about = v('oa'); of.lyrics = v('ol'); }
+  };
+  const otherCard = () => `<div class="card add-box oc" id="oc"><div class="lbl" style="margin:0">${of.editing ? 'CHANGE AN OTHER SONG' : 'OR ADD AN OTHER SONG (NOT IN THE APP)'}</div>
+    <div class="hint">For songs that are not in the app. Paste the words from WhatsApp, a website or a document, in any language; they show in the app exactly as pasted.</div>
+    ${!of.editing && others.length ? `<label class="f">Use a song added before<select id="olib"><option value="">Choose… (or type a new song below)</option>${others.map(o => `<option value="${esc(o.id)}" ${of.lib === o.id ? 'selected' : ''}>${esc(o.title)}${picked.includes('other:' + o.id) ? ' · in the list' : ''}</option>`).join('')}</select></label>` : ''}
+    <label class="f">Song name<input id="on" maxlength="80" value="${esc(of.title)}" placeholder="e.g. Vitthala Vitthala Panduranga"></label>
+    <label class="f">About the song (one or two sentences)<textarea id="oa" class="oa" maxlength="200" placeholder="e.g. A Marathi abhang on Lord Vitthala.">${esc(of.about)}</textarea></label>
+    <label class="f">Lyrics (paste here)<textarea id="ol" class="ly" maxlength="8000" placeholder="Paste the words here, in any language. Keep a blank line between verses.">${esc(of.lyrics)}</textarea></label>
+    <div class="pk-bar"><span class="hint" id="oli"></span><span class="pk-n" id="oac"></span></div>
+    <div class="hint oc-tip">When you add, extra spaces and runs of empty lines from the paste are tidied away; the verse breaks you keep stay. Songs you add are kept, so you can use them again at a later satsang.</div>
+    <div class="err" id="oer">${esc(of.err)}</div>
+    <div class="pair">${of.editing ? '<button class="btn line" id="ocx">Cancel</button>' : ''}<button class="btn deep" id="oad">${of.editing ? 'Save changes' : '+ Add to the list'}</button></div></div>`;
+  const row = (r, i) => { const x = find(r);
+    const mid = x.other
+      ? `<span class="rt"><b>${esc(x.title)}</b><span><span class="otag">Other song · not in the app</span>${esc((x.about ? x.about + ' · ' : '') + (x.lyrics ? lyricLines(x.lyrics) + ' lines of lyrics' : 'No lyrics yet'))}</span></span>
+         <button class="q-btn" data-ed="${i}" aria-label="Change this song">${ICON.pen}</button>`
+      : `<span class="rt"><b>${esc(x.title)}</b><span>${esc(x.n + ' · ' + x.book + ' · ' + x.chap)}</span></span>`;
+    return `<div class="q-row" data-i="${i}"${of.editing && picked[i] === 'other:' + of.id ? ' style="background:#FFF6E2"' : ''}>
+        <span class="q-grip" title="Drag to move" aria-label="Drag to move">${ICON.grip}</span>
+        <span class="q-pos">${i + 1}</span>${mid}
+        <button class="q-btn" data-up="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>${ICON.up}</button><button class="q-btn" data-dn="${i}" aria-label="Move down" ${i < picked.length - 1 ? '' : 'disabled'}>${ICON.down}</button>
+        <button class="q-btn x" data-rm="${i}" aria-label="Remove">${ICON.x}</button></div>`; };
+  const draw = () => {
+    const y = first ? (keepState ? keepState.y : 0) : scrollY; first = false;
+    page(e ? 'Edit satsang' : 'Add satsang', `
+    <label class="f">Name of the satsang<input id="nm" value="${esc(f.nm)}" placeholder="Radha Kalyanam"></label>
+    <label class="f">Place<input id="pl" value="${esc(f.pl)}" placeholder="RP3 Bangalore"></label>
+    <div class="pair"><label class="f">First day<input id="d1" type="date" value="${esc(f.d1)}"></label><label class="f">Last day<input id="d2" type="date" value="${esc(f.d2)}"></label></div>
+    <label class="f">How the date reads in the app<input id="wt" value="${esc(f.wt)}" placeholder="Nov 28 and 29"></label>
+    <div class="hint">The satsang disappears from the app after its last day.</div>
+    <label class="f">YouTube live link (optional)<input id="yt" type="url" inputmode="url" value="${esc(f.yt)}" placeholder="https://youtube.com/live/…"></label>
+    <div class="hint">Paste the link of the live stream. Devotees get a “Watch live on YouTube” button, which opens the YouTube app, and a Share button.</div>
+    ${langPicker(['en', 'ta'])}
+    ${pickerHtml(trees, ps, picked, '1 · CHOOSE SONGS FROM THE BOOKS', 'to the list')}
+    ${otherCard()}
+    <div class="lbl">2 · SONGS TO BE SUNG · ${picked.length}</div>
+    <div class="card q-list" id="ql">${picked.length ? picked.map(row).join('')
+      : '<div class="empty">No songs yet. Choose them above; they are added in book order and you can then move them.</div>'}</div>
+    <div class="hint">Drag ☰ or use the arrows to change the order. Book songs and other songs sit in one list. Tap the pencil to change an other song or its lyrics. Devotees see this list under Upcoming Satsangs, in this order.</div>
+    <div class="err" id="er"></div>
+    <button class="btn deep" id="sv">Save</button>${e ? '<button class="btn bad" id="dl">Delete</button>' : ''}`, { back: showContent });
+    if (y) scrollTo(0, y);
+    wireLang(() => { keep(); showEvent(e, { f, picked, ps, of, y: scrollY }); });   // stays where it was, keeps unsaved changes and ticks
+    wirePicker(trees, ps, picked, refs => { keep(); picked.push(...refs); draw(); }, () => { keep(); draw(); });
+    // other songs: live counts while typing (no redraw)
+    const oa = document.getElementById('oa'), ol = document.getElementById('ol');
+    const counts = () => { document.getElementById('oac').textContent = 'About: ' + oa.value.length + ' / 200';
+      const n = lyricLines(ol.value); document.getElementById('oli').textContent = n ? n + ' lines pasted' : 'No lyrics yet (you can add them later)'; };
+    oa.oninput = counts; ol.oninput = counts; counts();
+    document.getElementById('on').oninput = () => { document.getElementById('oer').textContent = ''; };
+    const lib = document.getElementById('olib');
+    if (lib) lib.onchange = () => { keep(); const o = oById.get(lib.value);
+      of = o ? { id: o.id, lib: o.id, title: o.title, about: o.about || '', lyrics: o.lyrics || '', editing: false, err: '' } : blankOther(); draw(); };
+    const ocx = document.getElementById('ocx'); if (ocx) ocx.onclick = () => { keep(); of = blankOther(); draw(); };
+    document.getElementById('oad').onclick = async () => {
+      keep();
+      const title = of.title.trim();
+      if (!title) { document.getElementById('oer').textContent = 'Please type the song name.'; document.getElementById('on').focus(); return; }
+      const o = { id: of.id, title, about: of.about.trim().replace(/\s+/g, ' '), lyrics: tidyLyrics(of.lyrics) };
+      const btn = document.getElementById('oad'); btn.disabled = true;
+      const id = await guard(() => api.saveOtherSong(o)); btn.disabled = false;
+      if (!id) return;
+      const rec = { ...o, id };
+      const k = others.findIndex(x => x.id === id); if (k >= 0) others[k] = rec; else { others.push(rec); others.sort((a, b) => a.title.localeCompare(b.title)); }
+      oById.set(id, rec);
+      const r = 'other:' + id, was = of.editing;
+      if (!picked.includes(r)) picked.push(r);
+      of = blankOther(); draw();
+      toast(was ? 'Song changed' : picked.indexOf(r) === picked.length - 1 ? 'Added to the list' : 'Already in the list');
+    };
+    on('[data-ed]', 'click', ev => { keep(); const o = oById.get(picked[+ev.currentTarget.dataset.ed].slice(6)); if (!o) return;
+      of = { id: o.id, lib: '', title: o.title, about: o.about || '', lyrics: o.lyrics || '', editing: true, err: '' }; draw();
+      document.getElementById('oc').scrollIntoView({ block: 'start' }); scrollBy(0, -80); });
+    const d1 = document.getElementById('d1'), d2 = document.getElementById('d2'), wt = document.getElementById('wt');
+    const auto = () => {
+      if (!d1.value) return; if (!d2.value || d2.value < d1.value) d2.value = d1.value;
+      const a = new Date(d1.value + 'T12:00'), b = new Date(d2.value + 'T12:00'), M = a.toLocaleString('en-IN', { month: 'short' });
+      if (!wt.dataset.typed) wt.value = +a === +b ? a.toLocaleString('en-IN', { month: 'long' }) + ' ' + a.getDate() : a.getMonth() === b.getMonth() ? `${M} ${a.getDate()} and ${b.getDate()}` : `${M} ${a.getDate()} – ${b.toLocaleString('en-IN', { month: 'short' })} ${b.getDate()}`;
+    };
+    d1.onchange = auto; d2.onchange = auto; wt.oninput = () => { wt.dataset.typed = 1; };
+    on('[data-up]', 'click', ev => { keep(); const i = +ev.currentTarget.dataset.up; [picked[i - 1], picked[i]] = [picked[i], picked[i - 1]]; draw(); });
+    on('[data-dn]', 'click', ev => { keep(); const i = +ev.currentTarget.dataset.dn; [picked[i + 1], picked[i]] = [picked[i], picked[i + 1]]; draw(); });
+    on('[data-rm]', 'click', ev => { keep(); const r = picked.splice(+ev.currentTarget.dataset.rm, 1)[0]; if (of.editing && r === 'other:' + of.id) of = blankOther(); draw(); });
+    dragToReorder(document.getElementById('ql'), (from, to) => { keep(); const [m] = picked.splice(from, 1); picked.splice(to, 0, m); draw(); });
+    document.getElementById('sv').onclick = async () => {
+      keep();
+      const nm = document.getElementById('nm').value.trim(), pl = document.getElementById('pl').value.trim();
+      if (!nm || !pl || !d1.value) return (document.getElementById('er').textContent = 'Please fill in the name, place and first day.');
+      const yt = document.getElementById('yt').value.trim();
+      if (yt && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/\S+$/.test(yt)) return (document.getElementById('er').textContent = 'Please paste a YouTube link (https://youtube.com/… or https://youtu.be/…).');
+      if (!(await tickedNotAdded(ps))) return;
+      if (of.title.trim() && !of.editing && !picked.includes('other:' + of.id) && !(await ask('The other song “' + of.title.trim() + '” is not added to the list yet. Save without it?', 'Save anyway'))) return;
+      auto();
+      const a = new Date(d1.value + 'T12:00'), b = new Date(d2.value + 'T12:00');
+      const ok = await act(async () => { await api.saveEvent({ id: e && e.id, first_day: d1.value, last_day: d2.value, when_text: wt.value.trim(), month: MON[a.getMonth()],
+        days: +a === +b ? String(a.getDate()) : a.getDate() + '–' + b.getDate(), name: nm, place: pl, songs: picked.join(','), live_url: yt }); }, 'Saved', document.getElementById('sv'));
+      if (ok) showContent();
+    };
+    if (e && e.id) document.getElementById('dl').onclick = async () => { if (await ask('Delete this satsang?', 'Delete', true)) { if (await act(() => api.deleteEvent(e.id), 'Deleted')) showContent(); } };
+  };
+  draw();
+}
+
+let thoughtNos = new Set();
+function showThought(t, next) {
+  ticket();
+  page(t ? 'Edit thought' : 'New thought', `
+    <div class="pair"><label class="f">TFD number<input id="no" type="number" inputmode="numeric" min="1" step="1" value="${t ? t.number : next}" ${t ? 'disabled' : ''}></label><label class="f">Series (optional)<input id="se" value="${esc(t ? t.series : '')}"></label></div>
+    <label class="f">Title<input id="ti" maxlength="150" value="${esc(t ? t.title : '')}"></label>
+    <label class="f">The thought<textarea id="bo" placeholder="Paste the whole message here. Leave an empty line between paragraphs.">${esc(t ? t.body : '')}</textarea></label>
+    <label class="f">Related bhajan (optional)<input id="sg" value="${esc(t ? t.song_ref.replace(/^dns:/, '') : '')}" placeholder="Song number, e.g. 8.4"></label>
+    <label style="display:flex;gap:10px;align-items:center;font-size:16px"><input id="pb" type="checkbox" style="width:22px;height:22px" ${!t || t.published ? 'checked' : ''}> Show in the app</label>
+    <div class="err" id="er"></div>
+    <button class="btn deep" id="sv">Publish</button>${t ? '<button class="btn bad" id="dl">Delete</button>' : ''}`, { back: showContent });
+  document.getElementById('sv').onclick = async () => {
+    const no = +document.getElementById('no').value, ti = document.getElementById('ti').value.trim(), bo = document.getElementById('bo').value.replace(/\r/g, '').trim();
+    if (!no || !ti || !bo) return (document.getElementById('er').textContent = 'Please fill in the number, title and the thought.');
+    if (!Number.isInteger(no) || no < 1) return (document.getElementById('er').textContent = 'The TFD number must be a whole number (1, 2, 3 …).');
+    const sg = document.getElementById('sg').value.trim();
+    if (sg && !/^((dns|ashta|ndp|bhs):)?\d+(\.\d+)*$/.test(sg)) return (document.getElementById('er').textContent = 'Related bhajan: type the song number only, e.g. 8.4');
+    if (!t && thoughtNos.has(no) && !(await ask('TFD ' + no + ' already exists. Replace it with this one?', 'Replace', true))) return;
+    if (await act(() => api.saveThought({ number: no, series: document.getElementById('se').value.trim(), title: ti, body: bo,
+      song_ref: sg ? (sg.includes(':') ? sg : 'dns:' + sg) : '', published: document.getElementById('pb').checked }), 'Published', document.getElementById('sv'))) showContent();
+  };
+  if (t) document.getElementById('dl').onclick = async () => { if (await ask('Delete TFD ' + t.number + '?', 'Delete', true)) { if (await act(() => api.deleteThought(t.number), 'Deleted')) showContent(); } };
+}
+
+// ---------------------------------------------------------------- settings
+async function showSettings() {
+  const live = ticket();
+  page('Settings', '<div class="empty">Loading…</div>');
+  const [s, ad, qa] = await Promise.all([guard(() => api.settings()), guard(() => api.admins()), api.qaStatus().catch(() => null)]); if (!s || !ad || !live()) return;
+  const BOOKN = { dns: 'Divya Nama Sankeertanam', ashta: 'Ashtapathy', ndp: 'Divya Prabandham', bhs: 'Bhajan Sampradaya' };
+  page('Settings', `<div class="lbl">ACCESS RULES</div><div class="card">
+    <div class="set-row"><span class="rt"><b>Days the app works offline</b><span>Then it needs internet once to check access</span></span><input id="od" type="number" min="1" max="365" value="${s.offline_days}"></div>
+    <div class="set-row"><span class="rt"><b>Devices per student</b><span>Phones and iPads</span></span><input id="dl" type="number" min="1" max="10" value="${s.device_limit}"></div>
+    <div class="set-row"><span class="rt"><b>Days an invite code is valid</b><span>Unused codes stop working after this</span></span><input id="cd" type="number" min="1" max="60" value="${s.code_days}"></div></div>
+    <button class="btn deep" id="sv">Save rules</button>
+    ${qa ? `<div class="lbl">QA → LIVE · SONG BOOKS</div>
+    <div class="card list">${qa.map(q => `<div class="row"><span class="rt"><b>${esc(BOOKN[q.book] || q.book)}</b>
+      <span>QA version ${q.qa} · Live version ${q.live}${q.qa > q.live ? ' · <b>new in QA</b>' : ''}</span></span>
+      ${q.qa > q.live ? `<button class="btn deep small" data-pub="${esc(q.book)}">Publish to Live</button>` : '<span class="hint">Same</span>'}</div>`).join('')}</div>
+    <div class="hint">Every book change goes to the <b>QA apps</b> first. Check it there, then press <b>Publish to Live</b> to send it to all students.</div>` : ''}
+    <div class="lbl">ADMINS · ALL HAVE THE SAME RIGHTS</div>
+    <div class="card list">${ad.map(a => `<div class="row"><span class="av">${esc((a.name || a.email)[0]).toUpperCase()}</span><span class="rt"><b>${esc(a.name || a.email)}</b><span>${esc(a.email)}</span></span>
+      <button class="btn bad small" data-ad="${esc(a.email)}">Remove</button></div>
+      <div class="row"><input class="search" data-ph="${esc(a.email)}" type="tel" inputmode="tel" placeholder="Their mobile number" value="${esc(a.phone_norm || '')}">
+      <button class="btn line small" data-phs="${esc(a.email)}">Save</button></div>`).join('')}</div>
+    <div class="hint">The <b>Admin</b> button shows in the Harinamadwar app (Settings) only on an admin's own phone: save their mobile number here, and they sign in to the app with that number as a student.</div>
+    <div class="pair"><input class="search" id="ae" type="email" placeholder="Google e-mail"><input class="search" id="an" placeholder="Name"></div>
+    <button class="btn line" id="aa">+ Add admin</button>
+    <a class="btn line" href="${esc(APP_BASE)}" style="text-align:center;text-decoration:none">‹ Back to the Harinamadwar app</a>
+    ${DEMO ? '' : '<button class="btn line" id="so">Sign out</button>'}`);
+  document.getElementById('sv').onclick = async () => {
+    const el = id => document.getElementById(id), raw = id => parseInt(el(id).value, 10);
+    for (const id of ['od', 'dl', 'cd']) { const x = raw(id), lo = +el(id).min, hi = +el(id).max;
+      if (!(x >= lo && x <= hi)) { el(id).focus(); return toast('Please type a number from ' + lo + ' to ' + hi + '.'); } }
+    await act(async () => { await api.setSetting('offline_days', raw('od')); await api.setSetting('device_limit', raw('dl')); await api.setSetting('code_days', raw('cd')); }, 'Saved', el('sv'));
+  };
+  document.getElementById('aa').onclick = async () => {
+    const e = document.getElementById('ae').value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) return toast('Please type their e-mail address.');
+    if (await act(() => api.addAdmin(e, document.getElementById('an').value.trim()), 'Admin added', document.getElementById('aa'))) showSettings();
+  };
+  on('[data-phs]', 'click', async ev => {
+    const e = ev.currentTarget.dataset.phs, inp = [...document.querySelectorAll('[data-ph]')].find(x => x.dataset.ph === e), v = inp ? inp.value.trim() : '';
+    if (v && !phoneOk(v)) return toast('Please type the 10-digit mobile number.');
+    const r = await guard(() => api.setAdminPhone(e, v)); if (!r) return; if (!r.ok) return toast('Could not save. Please try again.'); toast(v ? 'Saved' : 'Number removed'); showSettings();
+  });
+  on('[data-pub]', 'click', async ev => {
+    const b = ev.currentTarget.dataset.pub;
+    if (!(await ask('Send the QA copy of ' + (BOOKN[b] || b) + ' to every student\'s app now?', 'Publish to Live'))) return;
+    const r = await guard(() => api.publishQa(b)); if (!r || !r.ok) return toast('Could not publish. Please try again.'); toast('Published to Live'); showSettings();
+  });
+  on('[data-ad]', 'click', async ev => {
+    const e = ev.currentTarget.dataset.ad; if (!(await ask('Remove ' + e + ' as admin?', 'Remove admin', true))) return;
+    const r = await guard(() => api.removeAdmin(e)); if (!r) return; if (!r.ok) return toast(ERR[r.error]); toast('Removed'); showSettings();
+  });
+  if (!DEMO) document.getElementById('so').onclick = async () => { await sb.auth.signOut(); showSignIn(); };
+}
+
+// ---------------------------------------------------------------- start
+(async function start() {
+  if (DEMO) return go();
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const check = async session => {
+    if (!session) return showSignIn();
+    me = session.user.email;
+    const { data, error } = await sb.rpc('is_admin');
+    if (error || !data) { await sb.auth.signOut(); return showSignIn(me + ' is not on the admin list. Please ask another admin to add you.'); }
+    go();
+  };
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') check(session); });
+  const { data } = await sb.auth.getSession();
+  check(data.session);
+})();
+</script>
+</body>
+</html>
