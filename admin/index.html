@@ -237,7 +237,7 @@ function ago(t) {
   return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 const daysLeft = t => Math.max(0, Math.ceil((new Date(t) - Date.now()) / 864e5));
-const ERR = { exists: 'This phone number is already in the list.', phone: 'Please enter a 10-digit phone number.',
+const ERR = { exists: 'This phone number is already in the list.', phone: 'Please enter a 10-digit mobile number (or + and the country code).',
   full: 'All device places are used. Remove an old device first.', self: 'You cannot remove yourself.', last: 'There must be at least one admin.' };
 
 // ---------------------------------------------------------------- data
@@ -334,7 +334,7 @@ function demoApi() {
     settings: () => wait({ ...set }),
     setSetting(k, v) { set[k] = v; return wait(); },
     admins: () => wait(A.slice()),
-    addAdmin(e, n) { A.push({ email: e.toLowerCase(), name: n }); return wait(); },
+    addAdmin(e, n) { const x = A.find(a => a.email === e.toLowerCase()); if (x) x.name = n; else A.push({ email: e.toLowerCase(), name: n }); return wait(); },
     setAdminPhone(e, p) { const a = A.find(x => x.email === e); if (a) a.phone_norm = p.replace(/\D/g, '').slice(-10); return wait({ ok: true }); },
     qaStatus: () => wait(QA.map(x => ({ ...x }))),
     publishQa(b) { const x = QA.find(q => q.book === b); x.live = x.qa; return wait({ ok: true, files: 9, version: x.qa }); },
@@ -364,6 +364,17 @@ function page(title, body, opts) {
   window.scrollTo(0, 0);
 }
 const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
+// 1 Dec 2026 (careless-user test): a success message only when the save really worked, and a button can't be pressed twice while saving
+async function act(fn, okMsg, btn) {
+  if (btn) { if (btn.disabled) return false; btn.disabled = true; }
+  let ok = false;
+  try { await guard(async () => { await fn(); ok = true; }); } finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
+  if (ok && okMsg) toast(okMsg);
+  return ok;
+}
+// 10-digit Indian mobile, or + country code (8–15 digits) – the same rule as the app's sign-in
+function phoneOk(v) { const d = String(v || '').replace(/\D/g, ''); const l = d.replace(/^(91|0)(?=\d{10}$)/, '');
+  return (/^\d{10}$/.test(l) && !String(v).trim().startsWith('+')) || (/^\+/.test(String(v).trim()) && d.length >= 8 && d.length <= 15) || /^91\d{10}$/.test(d); }
 async function guard(fn) {
   try { return await fn(); } catch (e) {
     console.error(e);
@@ -450,7 +461,7 @@ async function showDashboard() {
     '<div class="hint">Tap a section to see the list. Each song opens in the app.</div>');
   document.getElementById('ev-sw').onclick = async () => {
     if (!await ask(evOn ? 'Switch off the online app for everyone who signed in with name and phone? They will see “The preview has ended”. You can switch it on again any time.' : 'Switch the online app on again for name + phone sign-in?', evOn ? 'Switch off' : 'Switch on', evOn)) return;
-    await guard(() => api.setSetting('event_open', !evOn)); toast(evOn ? 'Switched off' : 'Switched on'); showDashboard();
+    if (await act(() => api.setSetting('event_open', !evOn), evOn ? 'Switched off' : 'Switched on')) showDashboard();
   };
   document.getElementById('ev-list').onclick = () => { filter = ''; studentView = 'event'; tab = 'students'; go(); };
 }
@@ -490,10 +501,12 @@ async function showStudents() {
   draw();
   on('[data-so]', 'click', e => { studentSort = e.currentTarget.dataset.so; document.querySelectorAll('[data-so]').forEach(b => b.classList.toggle('on', b.dataset.so === studentSort)); draw(); });
   on('[data-sv]', 'click', e => { studentView = e.currentTarget.dataset.sv; document.querySelectorAll('[data-sv]').forEach(b => b.classList.toggle('on', b.dataset.sv === studentView)); draw(); });
+  // 1 Dec 2026 (security check): a name typed at the weekend sign-in like =HYPERLINK(...) must not become an Excel formula
+  const safeCell = v => { const t = String(v == null ? '' : v); return /^[=@\t\r]|^[+-](?![\d\s(])/.test(t) ? "'" + t : t; };
   document.getElementById('csv').onclick = () => {
     const rows = [['Name', 'Phone', 'How they joined', 'Signed in with name + phone', 'Added on', 'Devices', 'Last opened', 'Status']].concat(sortStudents(list).filter(s => studentView === 'all' || viewOf(s) === studentView).map(s =>
       [s.name, s.phone, s.source === 'event' ? 'New – name + phone (weekend)' : (s.by_name ? 'Existing student – signed in with name + phone' : (s.weekend ? 'Existing student – opened the app this weekend' : 'Existing student')), s.signed_in_at ? new Date(s.signed_in_at).toLocaleString('en-IN') : '', s.created_at ? new Date(s.created_at).toLocaleString('en-IN') : '', s.devices, s.last_seen ? new Date(s.last_seen).toLocaleString('en-IN') : '', s.status]));
-    const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const csv = '\ufeff' + rows.map(r => r.map(v => '"' + safeCell(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'harinamadwar-people-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
   };
   document.getElementById('q').oninput = e => { filter = e.target.value; draw(); };
@@ -504,9 +517,9 @@ async function showStudents() {
 function showAdd(edit) {
   ticket();
   page(edit ? 'Edit student' : 'Add student', `
-    <label class="f">Full name<input id="n" autocomplete="off" autocapitalize="words" value="${esc(edit ? edit.name : '')}"></label>
-    <label class="f">Phone number<input id="p" type="tel" inputmode="tel" placeholder="+91 98xxx xxxxx" value="${esc(edit ? fmtPhone(edit.phone) : '')}"></label>
-    <label class="f">Note (optional)<input id="o" autocomplete="off" value="${esc(edit ? edit.note : '')}"></label>
+    <label class="f">Full name<input id="n" maxlength="60" autocomplete="off" autocapitalize="words" value="${esc(edit ? edit.name : '')}"></label>
+    <label class="f">Phone number<input id="p" type="tel" inputmode="tel" maxlength="20" placeholder="+91 98xxx xxxxx" value="${esc(edit ? fmtPhone(edit.phone) : '')}"></label>
+    <label class="f">Note (optional)<input id="o" maxlength="200" autocomplete="off" value="${esc(edit ? edit.note : '')}"></label>
     <div class="err" id="e"></div>
     <button class="btn deep" id="go">${edit ? 'Save' : 'Create invite code'}</button>
     ${edit ? '' : '<div class="hint">The code works once, on one phone or iPad, for 7 days. Each extra device needs its own code.</div>'}`,
@@ -514,7 +527,9 @@ function showAdd(edit) {
   document.getElementById('go').onclick = async () => {
     const n = document.getElementById('n').value.trim(), p = document.getElementById('p').value.trim(), o = document.getElementById('o').value.trim();
     if (!n) return (document.getElementById('e').textContent = 'Please write the name.');
-    const r = await guard(() => edit ? api.updateStudent(edit.id, n, p, o) : api.addStudent(n, p, o));
+    if (!phoneOk(p)) return (document.getElementById('e').textContent = ERR.phone);
+    const btn = document.getElementById('go'); if (btn.disabled) return; btn.disabled = true;
+    let r; try { r = await guard(() => edit ? api.updateStudent(edit.id, n, p, o) : api.addStudent(n, p, o)); } finally { btn.disabled = false; }
     if (!r) return;
     if (!r.ok) return (document.getElementById('e').textContent = ERR[r.error] || 'Could not save.');
     if (edit) { toast('Saved'); return showStudent(edit.id); }
@@ -566,21 +581,21 @@ async function showStudent(id) {
   };
   document.getElementById('ps').onclick = async () => {
     if (!paused && !(await ask(`Pause ${s.name}? Songs will be locked on all their devices until you resume.`, 'Pause access'))) return;
-    await guard(() => api.setStatus(id, paused ? 'active' : 'paused')); toast(paused ? 'Access resumed' : 'Access paused'); showStudent(id);
+    if (await act(() => api.setStatus(id, paused ? 'active' : 'paused'), paused ? 'Access resumed' : 'Access paused')) showStudent(id);
   };
   if (document.getElementById('kp')) document.getElementById('kp').onclick = async () => {
     if (!(await ask(`Keep ${s.name} as a student? Their app keeps working when the weekend link is switched off.`, 'Keep access'))) return;
-    const r = await guard(() => api.keepStudent(id)); if (r && !r.ok) return toast('Could not save. Please try again.'); toast('Kept as a student'); showStudent(id);
+    const r = await guard(() => api.keepStudent(id)); if (!r) return; if (!r.ok) return toast('Could not save. Please try again.'); toast('Kept as a student'); showStudent(id);
   };
   document.getElementById('ed').onclick = () => showAdd(s);
   document.getElementById('rm').onclick = async () => {
     if (!(await ask(`Remove ${s.name} and all their devices? This cannot be undone.`, 'Remove student', true))) return;
-    await guard(() => api.removeStudent(id)); toast('Student removed'); go();
+    if (await act(() => api.removeStudent(id), 'Student removed')) go();
   };
   on('[data-dev]', 'click', async e => {
     const b = e.currentTarget;
     if (!(await ask(`Remove ${b.dataset.label}? The app on it will lock the next time it goes online.`, 'Remove device', true))) return;
-    await guard(() => api.removeDevice(b.dataset.dev)); toast('Device removed'); showStudent(id);
+    if (await act(() => api.removeDevice(b.dataset.dev), 'Device removed')) showStudent(id);
   });
 }
 
@@ -727,6 +742,8 @@ async function showLearnEditor(st, tabs, wire, note, live) {
     on('[data-rm]', 'click', e => { picked.splice(+e.currentTarget.dataset.rm, 1); dirty = true; draw(); });
     dragToReorder(document.getElementById('ql'), (from, to) => { const [m] = picked.splice(from, 1); picked.splice(to, 0, m); dirty = true; draw(); });
     document.getElementById('sv').onclick = async () => {
+      const mu = document.getElementById('mu').value.trim();
+      if (mu && !/^https:\/\/\S+$/.test(mu)) return toast('Please paste the Google Meet link (https://meet.google.com/…).');
       if (!(await tickedNotAdded(ps))) return;
       const ok = await guard(async () => { await api.setSetting('meet_url', document.getElementById('mu').value.trim()); await api.setSetting('practice_songs', picked.join(',')); return true; });
       if (ok) { dirty = false; ps.sel = new Set(); toast('Saved · the app shows them in this order'); draw(); }
@@ -930,6 +947,7 @@ async function showContent() {
       th.map(t => `<button class="card item" data-th="${t.number}"><span class="t"><b>TFD ${t.number} · ${esc(t.title)}</b><span>Edit</span></span><span class="s">${esc(t.series)}${t.published ? '' : ' · not published'}${rxOf(t.number) ? ' · ' + esc(rxOf(t.number)) : ''}</span></button>`).join('') + note);
     wire();
     on('[data-th]', 'click', e => showThought(th.find(x => x.number === +e.currentTarget.dataset.th)));
+    thoughtNos = new Set(th.map(x => x.number));
     document.getElementById('at').onclick = () => showThought(null, th.length ? th[0].number + 1 : 1);
   }
 }
@@ -1050,20 +1068,21 @@ async function showEvent(e, keepState) {
       if (of.title.trim() && !of.editing && !picked.includes('other:' + of.id) && !(await ask('The other song “' + of.title.trim() + '” is not added to the list yet. Save without it?', 'Save anyway'))) return;
       auto();
       const a = new Date(d1.value + 'T12:00'), b = new Date(d2.value + 'T12:00');
-      const ok = await guard(async () => { await api.saveEvent({ id: e && e.id, first_day: d1.value, last_day: d2.value, when_text: wt.value.trim(), month: MON[a.getMonth()],
-        days: +a === +b ? String(a.getDate()) : a.getDate() + '–' + b.getDate(), name: nm, place: pl, songs: picked.join(','), live_url: yt }); return true; });
-      if (ok) { toast('Saved'); showContent(); }
+      const ok = await act(async () => { await api.saveEvent({ id: e && e.id, first_day: d1.value, last_day: d2.value, when_text: wt.value.trim(), month: MON[a.getMonth()],
+        days: +a === +b ? String(a.getDate()) : a.getDate() + '–' + b.getDate(), name: nm, place: pl, songs: picked.join(','), live_url: yt }); }, 'Saved', document.getElementById('sv'));
+      if (ok) showContent();
     };
-    if (e && e.id) document.getElementById('dl').onclick = async () => { if (await ask('Delete this satsang?', 'Delete', true)) { await guard(() => api.deleteEvent(e.id)); toast('Deleted'); showContent(); } };
+    if (e && e.id) document.getElementById('dl').onclick = async () => { if (await ask('Delete this satsang?', 'Delete', true)) { if (await act(() => api.deleteEvent(e.id), 'Deleted')) showContent(); } };
   };
   draw();
 }
 
+let thoughtNos = new Set();
 function showThought(t, next) {
   ticket();
   page(t ? 'Edit thought' : 'New thought', `
-    <div class="pair"><label class="f">TFD number<input id="no" type="number" inputmode="numeric" value="${t ? t.number : next}" ${t ? 'disabled' : ''}></label><label class="f">Series (optional)<input id="se" value="${esc(t ? t.series : '')}"></label></div>
-    <label class="f">Title<input id="ti" value="${esc(t ? t.title : '')}"></label>
+    <div class="pair"><label class="f">TFD number<input id="no" type="number" inputmode="numeric" min="1" step="1" value="${t ? t.number : next}" ${t ? 'disabled' : ''}></label><label class="f">Series (optional)<input id="se" value="${esc(t ? t.series : '')}"></label></div>
+    <label class="f">Title<input id="ti" maxlength="150" value="${esc(t ? t.title : '')}"></label>
     <label class="f">The thought<textarea id="bo" placeholder="Paste the whole message here. Leave an empty line between paragraphs.">${esc(t ? t.body : '')}</textarea></label>
     <label class="f">Related bhajan (optional)<input id="sg" value="${esc(t ? t.song_ref.replace(/^dns:/, '') : '')}" placeholder="Song number, e.g. 8.4"></label>
     <label style="display:flex;gap:10px;align-items:center;font-size:16px"><input id="pb" type="checkbox" style="width:22px;height:22px" ${!t || t.published ? 'checked' : ''}> Show in the app</label>
@@ -1072,12 +1091,14 @@ function showThought(t, next) {
   document.getElementById('sv').onclick = async () => {
     const no = +document.getElementById('no').value, ti = document.getElementById('ti').value.trim(), bo = document.getElementById('bo').value.replace(/\r/g, '').trim();
     if (!no || !ti || !bo) return (document.getElementById('er').textContent = 'Please fill in the number, title and the thought.');
+    if (!Number.isInteger(no) || no < 1) return (document.getElementById('er').textContent = 'The TFD number must be a whole number (1, 2, 3 …).');
     const sg = document.getElementById('sg').value.trim();
-    await guard(() => api.saveThought({ number: no, series: document.getElementById('se').value.trim(), title: ti, body: bo,
-      song_ref: sg ? (sg.includes(':') ? sg : 'dns:' + sg) : '', published: document.getElementById('pb').checked }));
-    toast('Published'); showContent();
+    if (sg && !/^((dns|ashta|ndp|bhs):)?\d+(\.\d+)*$/.test(sg)) return (document.getElementById('er').textContent = 'Related bhajan: type the song number only, e.g. 8.4');
+    if (!t && thoughtNos.has(no) && !(await ask('TFD ' + no + ' already exists. Replace it with this one?', 'Replace', true))) return;
+    if (await act(() => api.saveThought({ number: no, series: document.getElementById('se').value.trim(), title: ti, body: bo,
+      song_ref: sg ? (sg.includes(':') ? sg : 'dns:' + sg) : '', published: document.getElementById('pb').checked }), 'Published', document.getElementById('sv'))) showContent();
   };
-  if (t) document.getElementById('dl').onclick = async () => { if (await ask('Delete TFD ' + t.number + '?', 'Delete', true)) { await guard(() => api.deleteThought(t.number)); toast('Deleted'); showContent(); } };
+  if (t) document.getElementById('dl').onclick = async () => { if (await ask('Delete TFD ' + t.number + '?', 'Delete', true)) { if (await act(() => api.deleteThought(t.number), 'Deleted')) showContent(); } };
 }
 
 // ---------------------------------------------------------------- settings
@@ -1107,18 +1128,19 @@ async function showSettings() {
     <a class="btn line" href="${esc(APP_BASE)}" style="text-align:center;text-decoration:none">‹ Back to the Harinamadwar app</a>
     ${DEMO ? '' : '<button class="btn line" id="so">Sign out</button>'}`);
   document.getElementById('sv').onclick = async () => {
-    const v = id => Math.max(1, parseInt(document.getElementById(id).value, 10) || 1);
-    await guard(async () => { await api.setSetting('offline_days', v('od')); await api.setSetting('device_limit', v('dl')); await api.setSetting('code_days', v('cd')); });
-    toast('Saved');
+    const el = id => document.getElementById(id), raw = id => parseInt(el(id).value, 10);
+    for (const id of ['od', 'dl', 'cd']) { const x = raw(id), lo = +el(id).min, hi = +el(id).max;
+      if (!(x >= lo && x <= hi)) { el(id).focus(); return toast('Please type a number from ' + lo + ' to ' + hi + '.'); } }
+    await act(async () => { await api.setSetting('offline_days', raw('od')); await api.setSetting('device_limit', raw('dl')); await api.setSetting('code_days', raw('cd')); }, 'Saved', el('sv'));
   };
   document.getElementById('aa').onclick = async () => {
     const e = document.getElementById('ae').value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) return toast('Please type their e-mail address.');
-    await guard(() => api.addAdmin(e, document.getElementById('an').value.trim())); toast('Admin added'); showSettings();
+    if (await act(() => api.addAdmin(e, document.getElementById('an').value.trim()), 'Admin added', document.getElementById('aa'))) showSettings();
   };
   on('[data-phs]', 'click', async ev => {
     const e = ev.currentTarget.dataset.phs, inp = [...document.querySelectorAll('[data-ph]')].find(x => x.dataset.ph === e), v = inp ? inp.value.trim() : '';
-    if (v && v.replace(/\D/g, '').length < 10) return toast('Please type the 10-digit mobile number.');
-    const r = await guard(() => api.setAdminPhone(e, v)); if (r && !r.ok) return toast('Could not save. Please try again.'); toast(v ? 'Saved' : 'Number removed'); showSettings();
+    if (v && !phoneOk(v)) return toast('Please type the 10-digit mobile number.');
+    const r = await guard(() => api.setAdminPhone(e, v)); if (!r) return; if (!r.ok) return toast('Could not save. Please try again.'); toast(v ? 'Saved' : 'Number removed'); showSettings();
   });
   on('[data-pub]', 'click', async ev => {
     const b = ev.currentTarget.dataset.pub;
@@ -1127,7 +1149,7 @@ async function showSettings() {
   });
   on('[data-ad]', 'click', async ev => {
     const e = ev.currentTarget.dataset.ad; if (!(await ask('Remove ' + e + ' as admin?', 'Remove admin', true))) return;
-    const r = await guard(() => api.removeAdmin(e)); if (r && !r.ok) return toast(ERR[r.error]); toast('Removed'); showSettings();
+    const r = await guard(() => api.removeAdmin(e)); if (!r) return; if (!r.ok) return toast(ERR[r.error]); toast('Removed'); showSettings();
   });
   if (!DEMO) document.getElementById('so').onclick = async () => { await sb.auth.signOut(); showSignIn(); };
 }
