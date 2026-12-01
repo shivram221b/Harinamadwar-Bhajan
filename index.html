@@ -8,6 +8,8 @@
 <meta name="description" content="Divya Nama Sankeertanam and Śrī Gīta Govindam (Aṣṭapadi) — lyrics, meanings and audio">
 <meta name="theme-color" content="#1D4E9E">
 <meta name="robots" content="noindex, nofollow">
+<!-- 1 Dec 2026 (security check): the page may only run its own code and talk to our own server -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https://rjjpgxiyncgjrwmvnbhg.supabase.co; connect-src 'self' https://rjjpgxiyncgjrwmvnbhg.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -190,11 +192,11 @@
           <p class="ab-fbi">Your message goes only to Shri Janakiraman (Jani). Please add your name so he can reply.</p>
           <div class="fb-form">
             <label class="fb-l" for="fb-name">Your name</label>
-            <input id="fb-name" class="fb-in" type="text" autocomplete="name" autocapitalize="words">
+            <input id="fb-name" class="fb-in" type="text" maxlength="60" autocomplete="name" autocapitalize="words">
             <span class="fb-l">This is a</span>
             <div class="fb-kinds"><button class="fb-k sel" data-k="Suggestion">Suggestion</button><button class="fb-k" data-k="Feedback">Feedback</button></div>
             <label class="fb-l" for="fb-msg">Your message</label>
-            <textarea id="fb-msg" class="fb-in" rows="5" placeholder="Write here…"></textarea>
+            <textarea id="fb-msg" class="fb-in" rows="5" maxlength="1500" placeholder="Write here…"></textarea>
             <span class="fb-l">Send by</span>
             <div class="fb-send"><button id="fb-wa" class="fb-wa">WhatsApp</button><button id="fb-em" class="fb-em">Email</button></div>
           </div></div>
@@ -374,7 +376,7 @@ In the index, titles are shown with these marks (Shrī Rāma) so they read natur
       <input id="lg-phone" class="fb-in" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number">
       <div id="lg-codebox">
         <label class="fb-l" for="lg-code">Invite code</label>
-        <input id="lg-code" class="fb-in lg-code" type="text" autocapitalize="characters" autocomplete="one-time-code" autocorrect="off" spellcheck="false" placeholder="HN-____">
+        <input id="lg-code" class="fb-in lg-code" type="text" maxlength="20" autocapitalize="characters" autocomplete="one-time-code" autocorrect="off" spellcheck="false" placeholder="HN-____">
       </div>
       <p class="err" id="lg-err" role="alert"></p>
       <button class="btn-acc wide" id="lg-go">Continue</button>

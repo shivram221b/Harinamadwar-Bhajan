@@ -41,8 +41,14 @@ function deviceLabel() {
 }
 
 async function rpc(fn, args) {
+  // 1 Dec 2026: give up after a while on a stuck connection, so buttons don't stay on "Checking…" (song files may be big: longer)
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), fn === 'app_content' ? 120000 : 25000) : 0;
+  try { return await rpcSend(fn, args, ctl); } finally { clearTimeout(timer); }
+}
+async function rpcSend(fn, args, ctl) {
   const r = await fetch(ACCESS.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
-    method: 'POST', cache: 'no-store',
+    method: 'POST', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
     // the older "anon" key is a JWT and also goes in Authorization; the newer "publishable" key (sb_publishable_…) goes in apikey only
     headers: Object.assign({ apikey: ACCESS.key, 'Content-Type': 'application/json' }, ACCESS.key.startsWith('eyJ') ? { Authorization: 'Bearer ' + ACCESS.key } : {}),
     body: JSON.stringify(args || {}),
@@ -251,7 +257,7 @@ const PRIV = 'hg-private';
 // 1 Dec 2026 (Shiv): QA and Live. The QA (test) app reads its own copy of the songs and meanings ("qa/...");
 // the admin page's "Publish QA → Live" copies it to the live app.
 const CONTENT_CHANNEL = '';
-function clearPrivate() { try { caches.delete(PRIV); } catch (e) { } }
+function clearPrivate() { try { caches.delete(PRIV); } catch (e) { } try { localStorage.removeItem('hg.otherTxt'); } catch (e) { } }
 async function privateFile(path) {
   const key = location.origin + '/__private__/' + path, stamp = String(acc.get('contentStamp', ''));
   let c = null; try { c = await caches.open(PRIV); } catch (e) { }

@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.41';
+const WEB_VERSION = '4.44';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -1478,7 +1478,10 @@ async function events() {
   return out;
 }
 async function learnValue(key) {
-  for (const l of await communityLines('learn.txt')) if (l.startsWith(key + '=')) return l.slice(key.length + 1).trim();
+  for (const l of await communityLines('learn.txt')) if (l.startsWith(key + '=')) {
+    const v = l.slice(key.length + 1).trim();
+    return key === 'meet' && !/^https:\/\//.test(v) ? '' : v;   // 1 Dec 2026 (security check): only a real https link
+  }
   return '';
 }
 async function practice() { const v = await learnValue('songs'); return v ? v.split(',').map(x => x.trim()).filter(Boolean) : []; }
@@ -1505,7 +1508,13 @@ async function pracSong(r) {
 // community other.txt: "@@ id | name | about", then the lyrics (blank lines between verses kept) until the next "@@"
 async function otherSongs() {
   let t = '';
-  try { t = await fetchText('community/other.txt'); } catch (e) { }
+  // 1 Dec 2026 (security check): the words come only to signed-in phones (app_content); a copy is kept for offline use
+  if (accessOn() && acc.get('token', '')) {
+    try { const r = await rpc('app_content', { p_device_key: deviceKey(), p_token: acc.get('token', ''), p_path: CONTENT_CHANNEL + 'other.txt' });
+      if (typeof r === 'string') { t = r; store.set('otherTxt', t); } }
+    catch (e) { t = store.get('otherTxt', ''); }
+  }
+  if (!t) try { t = await fetchText('community/other.txt'); } catch (e) { }   // older server (until step 3 of the move)
   const m = new Map(); let cur = null;
   for (const line of t.replace(/\r/g, '').split('\n')) {
     if (line.startsWith('@@')) { const h = line.slice(2).split('|'); cur = { id: h[0].trim(), title: (h[1] || '').trim(), about: h.slice(2).join('|').trim(), lines: [] }; m.set(cur.id, cur); }
