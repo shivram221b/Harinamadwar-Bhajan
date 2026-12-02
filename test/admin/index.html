@@ -62,7 +62,7 @@ label.f { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font
 .seg button.on { background: var(--deep); border-color: var(--deep); color: #fff; }
 .err { color: var(--bad); font-size: 15px; font-weight: 600; }
 .code-card { padding: 18px; border-radius: 18px; background: #FFF8EA; border: 1.5px solid #E8D3A6; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.code { font-size: 40px; font-weight: 800; letter-spacing: 4px; color: var(--deep); line-height: 1.1; user-select: all; }
+.code { font-size: 44px; font-weight: 800; letter-spacing: 12px; color: var(--deep); line-height: 1.1; user-select: all; }
 .head { display: flex; align-items: center; gap: 14px; }
 .head .rt b { font-size: 24px; }
 .dev svg { width: 24px; height: 24px; flex-shrink: 0; color: var(--deep); }
@@ -74,6 +74,10 @@ details.pend .rt { flex: 1; }
 .pch { padding: 6px 14px 10px; border-top: 1px solid var(--soft); display: flex; flex-direction: column; gap: 4px; }
 .pit { color: var(--text); text-decoration: none; font-size: 15px; }
 .pit b { color: var(--deep); }
+.crow { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--soft); }
+.crow:last-child { border-bottom: 0; } .crow .cd { font-size: 20px; font-weight: 800; letter-spacing: 2px; color: var(--deep); } .crow .rt { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+.st { font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.st-used { background: #EAF3DE; color: #27500A; } .st-waiting { background: #FAEEDA; color: #633806; } .st-tries { background: #FCEBEB; color: #791F1F; } .st-off { background: #F1EFE8; color: #444441; }
 .foot-note { padding: 12px 14px; font-size: 14px; color: var(--muted); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .tab { padding: 7px 14px; border-radius: 16px; font-size: 15px; font-weight: 700; background: var(--soft); color: var(--deep); }
@@ -249,6 +253,7 @@ const api = DEMO ? demoApi() : {
   addStudent(n, p, note) { return this.rpc('admin_add_student', { p_name: n, p_phone: p, p_note: note }); },
   updateStudent(id, n, p, note) { return this.rpc('admin_update_student', { p_student: id, p_name: n, p_phone: p, p_note: note }); },
   newCode(id) { return this.rpc('admin_new_code', { p_student: id }); },
+  codes(id) { return this.rpc('admin_codes', { p_student: id }); },   // 2 Dec 2026: every code of a student (SCRUM-125)
   setStatus(id, s) { return this.rpc('admin_set_status', { p_student: id, p_status: s }); },
   keepStudent(id) { return this.rpc('admin_keep_student', { p_student: id }); },
   removeDevice(id) { return this.rpc('admin_remove_device', { p_device: id }); },
@@ -302,7 +307,8 @@ function demoApi() {
   const set = { offline_days: 30, device_limit: 3, code_days: 7, meet_url: 'https://meet.google.com/kcv-uviq-vqe', practice_songs: '22.7,5.2,24.1' };
   let A = [{ email: 'you@gmail.com', name: 'You' }];
   const QA = [{ book: 'dns', qa: 17, live: 16 }, { book: 'ashta', qa: 5, live: 5 }, { book: 'ndp', qa: 3, live: 3 }, { book: 'bhs', qa: 4, live: 4 }];
-  const code = () => 'HN-' + Array.from({ length: 4 }, () => '23456789ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 31)]).join('');
+  const code = () => String(1000 + Math.floor(Math.random() * 9000));
+  const C = {};   // demo code history per student
   const find = id => S.find(s => s.id === id);
   const wait = v => new Promise(r => setTimeout(() => r(v), 120));
   return {
@@ -318,7 +324,8 @@ function demoApi() {
       return this.newCode(s.id).then(r => ({ ...r, id: s.id }));
     },
     updateStudent(id, n, p, note) { Object.assign(find(id), { name: n, phone: p.replace(/\D/g, '').slice(-10), note }); return wait({ ok: true }); },
-    newCode(id) { const s = find(id); if (s.dev.length >= set.device_limit) return wait({ ok: false, error: 'full' }); s.code = now + set.code_days * day; return wait({ ok: true, code: code(), expires_at: s.code, device_no: s.dev.length + 1, days: set.code_days }); },
+    newCode(id) { const s = find(id); if (s.dev.length >= set.device_limit) return wait({ ok: false, error: 'full' }); s.code = now + set.code_days * day; const c = code(); (C[id] = C[id] || []).forEach(x => { if (x.status === 'waiting') x.status = 'replaced'; }); C[id].unshift({ code: c, created_at: new Date().toISOString(), created_by: 'you@gmail.com', expires_at: new Date(s.code).toISOString(), used_at: null, device: null, status: 'waiting', wrong_tries: 0 }); return wait({ ok: true, code: c, expires_at: s.code, device_no: s.dev.length + 1, days: set.code_days }); },
+    codes: id => wait((C[id] || []).map(x => ({ ...x }))),
     setStatus(id, st) { find(id).status = st; return wait(); },
     keepStudent(id) { const x = find(id); x.source = 'admin'; x.note = 'Kept after the weekend'; return wait({ ok: true }); },
     removeDevice(id) { S.forEach(s => { s.dev = s.dev.filter(d => d.id !== id); }); return wait(); },
@@ -521,7 +528,7 @@ function showAdd(edit) {
     <label class="f">Phone number<input id="p" type="tel" inputmode="tel" maxlength="20" placeholder="+91 98xxx xxxxx" value="${esc(edit ? fmtPhone(edit.phone) : '')}"></label>
     <label class="f">Note (optional)<input id="o" maxlength="200" autocomplete="off" value="${esc(edit ? edit.note : '')}"></label>
     <div class="err" id="e"></div>
-    <button class="btn deep" id="go">${edit ? 'Save' : 'Create invite code'}</button>
+    <button class="btn deep" id="go">${edit ? 'Save' : 'Create 4-digit code'}</button>
     ${edit ? '' : '<div class="hint">The code works once, on one phone or iPad, for 7 days. Each extra device needs its own code.</div>'}`,
   { back: () => edit ? showStudent(edit.id) : go() });
   document.getElementById('go').onclick = async () => {
@@ -539,16 +546,28 @@ function showAdd(edit) {
 
 function showCode(s, r) {
   ticket();
-  const msg = `Hari Om ${s.name} 🙏\n\nYour Harinamadwar code: *${r.code}*\n\nIt works once, on one phone or iPad, until ${new Date(r.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.\n\n` +
-    `1. Open the Harinamadwar app${ANDROID_APP ? ' (Android: ' + ANDROID_APP + ')' : ''} (iPhone/iPad: ${IPHONE_APP})\n2. Enter your phone number and this code\n\nAfter that the app opens straight away, even without internet.`;
+  const msg = `Hari Om ${s.name} 🙏\n\nYour Harinamadwar 4-digit code: *${r.code}*\n\nIt works once, on one phone or iPad, until ${new Date(r.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.\n\n` +
+    `1. Open the Harinamadwar app${ANDROID_APP ? ' (Android: ' + ANDROID_APP + ')' : ''} (iPhone/iPad: ${IPHONE_APP})\n2. Enter your phone number and this 4-digit code\n\nAfter that the app opens straight away, even without internet.`;
   const wa = 'https://wa.me/' + (String(s.phone).replace(/\D/g, '').slice(-10).length === 10 ? '91' + String(s.phone).replace(/\D/g, '').slice(-10) : '') + '?text=' + encodeURIComponent(msg);
-  page('Invite code', `<div class="code-card"><div class="lbl" style="margin:0">INVITE CODE · ${esc(s.name.toUpperCase())} · DEVICE ${r.device_no}</div>
+  page('Sign-in code', `<div class="code-card"><div class="lbl" style="margin:0">CODE · ${esc(s.name.toUpperCase())} · DEVICE ${r.device_no}</div>
     <div class="code">${esc(r.code)}</div><div class="hint">Unique to ${esc(s.name)} · works on one device only · valid ${r.days} days</div>
     <div class="pair" style="width:100%"><a class="btn wa" style="display:grid;place-items:center;text-decoration:none" href="${esc(wa)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn line" id="cp">Copy</button></div></div>
-    <div class="hint">Please share it now. For safety the code is not shown again. If it is lost, create a new one; the old one then stops working.</div>
+    <div class="hint">Share it now. You can see it again under ${esc(s.name)} › Codes. Creating a new code cancels this one. 5 wrong tries also cancel it.</div>
     <button class="btn line" id="done">Done</button>`, { back: () => showStudent(s.id) });
   document.getElementById('cp').onclick = () => navigator.clipboard.writeText(msg).then(() => toast('Copied. Paste it in WhatsApp or SMS.'), () => toast(r.code));
   document.getElementById('done').onclick = () => showStudent(s.id);
+}
+
+// one line of a student's code history (2 Dec 2026, SCRUM-125)
+const CODE_ST = { used: ['used', 'Used'], waiting: ['waiting', 'Waiting'], tries: ['tries', '5 wrong tries'], expired: ['off', 'Expired'], replaced: ['off', 'Replaced'], switch: ['off', 'Old code'] };
+const shortDate = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+function codeRow(c) {
+  const [cls, txt] = CODE_ST[c.status] || ['off', c.status];
+  const by = c.created_by ? ' · ' + esc(String(c.created_by).split('@')[0]) : '';
+  const res = c.status === 'used' ? `Used ${shortDate(c.used_at)}${c.device ? ' · ' + esc(c.device) : ''}`
+    : c.status === 'waiting' ? `${daysLeft(c.expires_at)} days left${c.wrong_tries ? ' · ' + c.wrong_tries + ' wrong ' + (c.wrong_tries === 1 ? 'try' : 'tries') : ''}`
+    : c.status === 'tries' ? 'Cancelled after 5 wrong tries' : c.status === 'switch' ? 'HN code, cancelled 2 Dec' : c.status === 'expired' ? 'Not used in time' : 'A newer code replaced it';
+  return `<div class="crow"><span class="cd">${esc(c.code)}</span><span class="rt"><span>Made ${shortDate(c.created_at)}${by}</span><span>${res}</span></span><span class="st st-${cls}">${txt}</span></div>`;
 }
 
 // ---------------------------------------------------------------- D · one student
@@ -557,7 +576,7 @@ async function showStudent(id) {
   page('Student', '<div class="empty">Loading…</div>', { back: go });
   const list = await guard(() => api.students()); if (!list || !live()) return;
   const s = list.find(x => x.id === id); if (!s) return go();
-  const [dev, set] = await Promise.all([api.devices(id), api.settings()]); if (!live()) return;
+  const [dev, set, codes] = await Promise.all([api.devices(id), api.settings(), api.codes(id).catch(() => [])]); if (!live()) return;
   const lim = set.device_limit || 3, free = lim - dev.length, paused = s.status === 'paused';
   page('Student', `<div class="head"><span class="av big">${esc(s.name.trim()[0] || '?').toUpperCase()}</span><span class="rt"><b>${esc(s.name)}</b>
       <span>${esc(fmtPhone(s.phone))} · <b style="display:inline;font-size:14px;color:${paused ? 'var(--muted)' : 'var(--ok)'}">${paused ? 'Paused' : 'Active'}</b></span>${s.note ? `<span>${esc(s.note)}</span>` : ''}</span></div>
@@ -565,6 +584,7 @@ async function showStudent(id) {
     <div class="card list">${dev.map(d => `<div class="row dev">${/ipad|tablet/i.test(d.label) ? ICON.tablet : ICON.phone}<span class="rt"><b style="font-size:16px;color:var(--text)">${esc(d.label || 'Device')}</b><span>Last opened ${ago(d.last_seen)}</span></span>
       <button class="btn bad small" data-dev="${esc(d.id)}" data-label="${esc(d.label || 'this device')}">Remove</button></div>`).join('')}
       <div class="foot-note">${s.code_expires ? `A code is waiting to be used · ${daysLeft(s.code_expires)} days left · ` : ''}${free > 0 ? free + (free === 1 ? ' place' : ' places') + ' free · a new device needs its own code' : 'All places used · remove an old device to add a new one'}</div></div>
+    ${codes && codes.length ? `<div class="lbl">CODES · NEWEST FIRST</div><div class="card list">${codes.slice(0, 8).map(codeRow).join('')}</div>` : ''}
     ${s.source === 'event' ? `<div class="lbl">WEEKEND SIGN-IN</div><div class="card" style="padding:14px 16px">Signed in with name and phone through the weekend link. <b>Their app locks when the weekend link is switched off.</b>
       <button class="btn deep" id="kp" style="margin-top:12px">Keep access</button>
       <div class="hint">For your regular users (for example iPhone users from before the weekend). They keep using the app on the phones they signed in on, even with the link off.</div></div>` : ''}

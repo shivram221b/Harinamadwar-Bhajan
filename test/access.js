@@ -144,15 +144,25 @@ function showLogin() {
   // 4.41 (1 Dec): while the admin has the weekend link on, visitors can still sign in with name + phone (the server refuses when it is off).
   $('lg-weekend').onclick = () => { const w = $('lg-namebox').classList.toggle('hidden') === false;
     $('lg-codebox').classList.toggle('hidden', w); $('lg-err').textContent = '';
-    $('lg-weekend').textContent = w ? 'I have an invite code' : 'Weekend visitor? Sign in with your name'; };
+    $('lg-weekend').textContent = w ? 'I have a 4-digit code' : 'Weekend visitor? Sign in with your name'; };
+  // 4.45 (2 Dec 2026, SCRUM-125): 4-digit code in four boxes, like a bank OTP. One real number field lies on top of
+  // the boxes, so typing, paste and iPhone's "From Messages" suggestion all work; the boxes only show the digits.
+  const inp = $('lg-code'), boxes = [...document.querySelectorAll('.otp-boxes span')];
+  const paint = () => { const d = inp.value; const focus = document.activeElement === inp;
+    boxes.forEach((b, i) => { b.textContent = d[i] || ''; b.classList.toggle('cur', focus && i === Math.min(d.length, 3) && d.length < 4); }); };
+  inp.oninput = () => { const d = inp.value.replace(/\D/g, '').slice(0, 4); if (d !== inp.value) inp.value = d;
+    if (d) { $('lg-err').textContent = ''; inp.parentNode.classList.remove('bad'); }
+    paint(); if (d.length === 4 && $('lg-phone').value.replace(/\D/g, '').length >= 10) doLogin(); };
+  inp.onfocus = inp.onblur = paint; paint();
 }
 const LOGIN_ERR = {
   wrong: 'The phone number or code does not match. Please check both and try again.',
+  cancelled: 'This code no longer works. For safety it was cancelled. Please ask your satsang admin for a new 4-digit code.',
   used: 'This code has already been used on another device. Each phone or iPad needs its own code — please ask your satsang admin.',
   expired: 'This code is more than 7 days old. Please ask your satsang admin for a new one.',
   full: 'All your device places are used. Please ask your satsang admin to remove an old phone or iPad first.',
   locked: 'Too many tries. Please wait 15 minutes and try again.',
-  missing: 'Please enter your phone number and the code.',
+  missing: 'Please enter your phone number and the 4-digit code.',
   // weekend sign-in (name + phone)
   name: 'Please type your name.',
   phone: 'Please type your 10-digit mobile number (for another country, start with + and the country code).',
@@ -161,22 +171,28 @@ const LOGIN_ERR = {
 };
 async function doLogin() {
   const withCode = !$('lg-codebox').classList.contains('hidden');
-  const name = $('lg-name').value.trim().replace(/\s+/g, ' '), phone = $('lg-phone').value.trim(), code = $('lg-code').value.trim();
+  const name = $('lg-name').value.trim().replace(/\s+/g, ' '), phone = $('lg-phone').value.trim(), code = $('lg-code').value.replace(/\D/g, '');
   const digits = phone.replace(/\D/g, '');
   if (withCode) {
-    if (digits.length < 10 || code.replace(/[^A-Za-z0-9]/g, '').length < 4) { $('lg-err').textContent = LOGIN_ERR.missing; return; }
+    if (digits.length < 10 || code.length !== 4) { $('lg-err').textContent = LOGIN_ERR.missing; return; }
   } else {
     if (name.length < 2 || !/\p{L}/u.test(name)) { $('lg-err').textContent = LOGIN_ERR.name; $('lg-name').focus(); return; }
     const local = digits.replace(/^(91|0)(?=\d{10}$)/, '');
     if (!(/^[6-9]\d{9}$/.test(local) || (phone.startsWith('+') && digits.length >= 8 && digits.length <= 15))) { $('lg-err').textContent = LOGIN_ERR.phone; $('lg-phone').focus(); return; }
   }
   if (!navigator.onLine) { $('lg-err').textContent = 'Please connect to the internet for this first step.'; return; }
-  const btn = $('lg-go'); btn.disabled = true; btn.textContent = 'Checking…';
+  const btn = $('lg-go'); if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Checking…';
   try {
     const r = withCode
       ? await rpc('app_redeem', { p_phone: phone, p_code: code, p_device_key: deviceKey(), p_label: deviceLabel(), p_platform: 'ios' })
       : await rpc('app_event_join', { p_name: name, p_phone: phone, p_device_key: deviceKey(), p_label: deviceLabel(), p_platform: 'web' });
-    if (!r.ok) { $('lg-err').textContent = LOGIN_ERR[r.error] || 'Could not sign in. Please try again.'; return; }
+    if (!r.ok) {
+      $('lg-err').textContent = r.error === 'wrong' && r.tries_left
+        ? `That code doesn't match this phone number. ${r.tries_left} ${r.tries_left === 1 ? 'try' : 'tries'} left.`
+        : LOGIN_ERR[r.error] || 'Could not sign in. Please try again.';
+      if (withCode) { $('lg-code').value = ''; $('lg-code').parentNode.classList.add('bad'); $('lg-code').dispatchEvent(new Event('focus')); }
+      return;
+    }
     acc.set('token', r.token); acc.set('name', r.name); acc.set('status', r.status); acc.set('phone4', '••' + digits.slice(-4));
     acc.set('offlineDays', r.offline_days || 30); acc.set('lastOk', Date.now()); acc.set('message', null);
     if (!store.get('name', '')) store.set('name', (r.name || '').split(' ')[0]);

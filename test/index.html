@@ -366,7 +366,7 @@ In the index, titles are shown with these marks (Shrī Rāma) so they read natur
   </div>
   <!-- ===== Sign in (only when student access is switched on) ===== -->
   <section id="v-login" class="view hidden" data-notr>
-    <header class="bar lg-bar"><div class="lg-head"><span>Hari Om</span><b>Welcome to Harinamadwar</b><p>Please enter your mobile number and invite code</p></div></header>
+    <header class="bar lg-bar"><div class="lg-head"><span>Hari Om</span><b>Welcome to Harinamadwar</b><p>Sign in with the 4-digit code from your admin</p></div></header>
     <div class="scroll"><div class="pbox lg-box">
       <p class="lg-msg hidden" id="lg-msg"></p>
       <div id="lg-namebox" class="hidden">
@@ -376,8 +376,9 @@ In the index, titles are shown with these marks (Shrī Rāma) so they read natur
       <label class="fb-l" for="lg-phone">Your mobile number</label>
       <input id="lg-phone" class="fb-in" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number">
       <div id="lg-codebox">
-        <label class="fb-l" for="lg-code">Invite code</label>
-        <input id="lg-code" class="fb-in lg-code" type="text" maxlength="20" autocapitalize="characters" autocomplete="one-time-code" autocorrect="off" spellcheck="false" placeholder="HN-____">
+        <label class="fb-l" for="lg-code">4-digit code</label>
+        <div class="otp"><div class="otp-boxes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <input id="lg-code" class="otp-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" autocorrect="off" spellcheck="false" aria-label="4-digit code"></div>
       </div>
       <p class="err" id="lg-err" role="alert"></p>
       <button class="btn-acc wide" id="lg-go">Continue</button>

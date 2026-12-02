@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.44 TEST';
+const WEB_VERSION = '4.45 TEST';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -263,6 +263,8 @@ async function renderIndex(filter) {
     }
     g.items.push({ s });
   }
+  // SCRUM-124: with a filter or search on, keep a sub-heading only when a shown song sits right under it
+  if (q || (bhs && bhsOn())) for (const x of groups) x.items = x.items.filter((i, k, a) => !i.sub || (a[k + 1] && a[k + 1].s));
   const shownGroups = groups.filter(x => x.items.some(i => i.s));
   const nSongs = groups.reduce((n, x) => n + x.items.filter(i => i.s).length, 0);
   const out = [];
