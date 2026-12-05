@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.45 TEST';
+const WEB_VERSION = '4.46 TEST';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -566,6 +566,43 @@ $('lang-chips').onclick = e => {
   renderIndex($('search-input').value);
 };
 
+// 5 Dec 2026 (Shiv): the jump buttons above a meaning are always in English; the meaning text stays in the chosen language
+const HEAD_EN = [
+  [/^(சாராம்சம்)$/, 'Summary'],
+  [/^(பொருள்)$/, 'Meaning'],
+  [/^(முக்கியத்துவம்)$/, 'Significance'],
+  [/^(பதவுரை)$/, 'Word meanings'],
+  [/^(சொல் வாரியாக.*)$/, 'Word by word meaning'],
+  [/^(மொத்த அர்த்தம்.*)$/, 'Overall meaning'],
+  [/^(ஆன்மீக முக்கியத்துவம்.*)$/, 'Spiritual significance'],
+  [/^(உபந்யாச.*)$/, 'Upanyasam take-away'],
+  [/^(முடிவு வரி)$/, 'Closing line'],
+  [/^(அனுபல்லவி)$/, 'Anupallavi'],
+  [/^(பல்லவி)$/, 'Pallavi'],
+  [/^(சரணம்.*)$/, 'Charanam'],
+  [/^(ஸங்க்ஷேபமான அர்த்தம்)$/, 'Summary'],
+  [/^(உபந்யாஸ ஸாரம்.*)$/, 'Upanyasam take-away'],
+  [/^(விஸ்தாரமான அர்த்தம்.*)$/, 'Detailed meaning'],
+  [/^(ಸಾರಾಂಶ)$/, 'Summary'],
+  [/^(ಪದಾರ್ಥ)$/, 'Word meanings'],
+  [/^(ಪದಶಃ ಅರ್ಥ)$/, 'Word by word meaning'],
+  [/^(ವಿಸ್ತೃತ ಅರ್ಥ.*)$/, 'Detailed meaning'],
+  [/^(ಸರಳ ಮತ್ತು ಸಂಪೂರ್ಣ ಅರ್ಥ)$/, 'Simple meaning'],
+  [/^(ಒಟ್ಟು ಅರ್ಥ)$/, 'Overall meaning'],
+  [/^(ಆಧ್ಯಾತ್ಮಿಕ ಅರ್ಥ)$/, 'Spiritual meaning'],
+  [/^(ಆಧ್ಯಾತ್ಮಿಕ ಮಹತ್ವ)$/, 'Spiritual significance'],
+  [/^(ಸಂಪೂರ್ಣ .*ಸಾರ)$/, 'Overall essence'],
+  [/^(ಮುಖ್ಯ ಆಧ್ಯಾತ್ಮಿಕ ವಿಶೇಷತೆ)$/, 'Key spiritual highlight'],
+  [/^(ಉಪನ್ಯಾಸ.*)$/, 'Upanyasam take-away'],
+  [/^(ಮುಕ್ತಾಯದ ಸಾಲು)$/, 'Closing line'],
+  [/^(ಪದ್ಯವಾರು ಅರ್ಥ)$/, 'Meaning, verse by verse'],
+  [/^(ಅನುಪಲ್ಲವಿ)$/, 'Anupallavi'],
+  [/^(ಪಲ್ಲವಿ)$/, 'Pallavi'],
+  [/^(.*ಚರಣ)$/, 'Charanam'],
+  [/^(ಶ್ಲೋಕ)$/, 'Shloka'],
+  [/^(ಅಭಂಗ)$/, 'Abhang']
+];
+const headEn = t => { for (const [re, en] of HEAD_EN) if (re.test(t)) { const d = (t.match(/\d+/) || [''])[0]; return d ? en + ' ' + d : en; } return t; };
 function renderMeaningChips() {
   const heads = [...$('meaning').querySelectorAll('b')].filter(h => h.textContent.trim());
   const box = $('mean-chips');
@@ -573,7 +610,7 @@ function renderMeaningChips() {
   heads.forEach((h, i) => { h.id = 'mh' + i; });
   const pick = book.id === 'ashta' ? heads.filter(h => h.classList.contains('mh')) : heads;
   const list = (pick.length >= 2 ? pick : heads).slice(0, 12);
-  box.innerHTML = list.map((h, i) => `<button class="chip${i === 0 ? ' sel' : ''}" data-to="${h.id}">${esc(short(h.textContent.trim().replace(/[:：]$/, ''), 22))}</button>`).join('');
+  box.innerHTML = list.map((h, i) => `<button class="chip${i === 0 ? ' sel' : ''}" data-to="${h.id}">${esc(short(headEn(h.textContent.trim().replace(/[:：]$/, '')), 22))}</button>`).join('');
   box.dataset.n = list.length;
   selectTab(tab);
 }
