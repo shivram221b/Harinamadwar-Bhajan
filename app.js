@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.44';
+const WEB_VERSION = '4.47';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -263,6 +263,8 @@ async function renderIndex(filter) {
     }
     g.items.push({ s });
   }
+  // SCRUM-124: with a filter or search on, keep a sub-heading only when a shown song sits right under it
+  if (q || (bhs && bhsOn())) for (const x of groups) x.items = x.items.filter((i, k, a) => !i.sub || (a[k + 1] && a[k + 1].s));
   const shownGroups = groups.filter(x => x.items.some(i => i.s));
   const nSongs = groups.reduce((n, x) => n + x.items.filter(i => i.s).length, 0);
   const out = [];
@@ -564,6 +566,43 @@ $('lang-chips').onclick = e => {
   renderIndex($('search-input').value);
 };
 
+// 5 Dec 2026 (Shiv): the jump buttons above a meaning are always in English; the meaning text stays in the chosen language
+const HEAD_EN = [
+  [/^(சாராம்சம்)$/, 'Summary'],
+  [/^(பொருள்)$/, 'Meaning'],
+  [/^(முக்கியத்துவம்)$/, 'Significance'],
+  [/^(பதவுரை)$/, 'Word meanings'],
+  [/^(சொல் வாரியாக.*)$/, 'Word by word meaning'],
+  [/^(மொத்த அர்த்தம்.*)$/, 'Overall meaning'],
+  [/^(ஆன்மீக முக்கியத்துவம்.*)$/, 'Spiritual significance'],
+  [/^(உபந்யாச.*)$/, 'Upanyasam take-away'],
+  [/^(முடிவு வரி)$/, 'Closing line'],
+  [/^(அனுபல்லவி)$/, 'Anupallavi'],
+  [/^(பல்லவி)$/, 'Pallavi'],
+  [/^(சரணம்.*)$/, 'Charanam'],
+  [/^(ஸங்க்ஷேபமான அர்த்தம்)$/, 'Summary'],
+  [/^(உபந்யாஸ ஸாரம்.*)$/, 'Upanyasam take-away'],
+  [/^(விஸ்தாரமான அர்த்தம்.*)$/, 'Detailed meaning'],
+  [/^(ಸಾರಾಂಶ)$/, 'Summary'],
+  [/^(ಪದಾರ್ಥ)$/, 'Word meanings'],
+  [/^(ಪದಶಃ ಅರ್ಥ)$/, 'Word by word meaning'],
+  [/^(ವಿಸ್ತೃತ ಅರ್ಥ.*)$/, 'Detailed meaning'],
+  [/^(ಸರಳ ಮತ್ತು ಸಂಪೂರ್ಣ ಅರ್ಥ)$/, 'Simple meaning'],
+  [/^(ಒಟ್ಟು ಅರ್ಥ)$/, 'Overall meaning'],
+  [/^(ಆಧ್ಯಾತ್ಮಿಕ ಅರ್ಥ)$/, 'Spiritual meaning'],
+  [/^(ಆಧ್ಯಾತ್ಮಿಕ ಮಹತ್ವ)$/, 'Spiritual significance'],
+  [/^(ಸಂಪೂರ್ಣ .*ಸಾರ)$/, 'Overall essence'],
+  [/^(ಮುಖ್ಯ ಆಧ್ಯಾತ್ಮಿಕ ವಿಶೇಷತೆ)$/, 'Key spiritual highlight'],
+  [/^(ಉಪನ್ಯಾಸ.*)$/, 'Upanyasam take-away'],
+  [/^(ಮುಕ್ತಾಯದ ಸಾಲು)$/, 'Closing line'],
+  [/^(ಪದ್ಯವಾರು ಅರ್ಥ)$/, 'Meaning, verse by verse'],
+  [/^(ಅನುಪಲ್ಲವಿ)$/, 'Anupallavi'],
+  [/^(ಪಲ್ಲವಿ)$/, 'Pallavi'],
+  [/^(.*ಚರಣ)$/, 'Charanam'],
+  [/^(ಶ್ಲೋಕ)$/, 'Shloka'],
+  [/^(ಅಭಂಗ)$/, 'Abhang']
+];
+const headEn = t => { for (const [re, en] of HEAD_EN) if (re.test(t)) { const d = (t.match(/\d+/) || [''])[0]; return d ? en + ' ' + d : en; } return t; };
 function renderMeaningChips() {
   const heads = [...$('meaning').querySelectorAll('b')].filter(h => h.textContent.trim());
   const box = $('mean-chips');
@@ -571,7 +610,7 @@ function renderMeaningChips() {
   heads.forEach((h, i) => { h.id = 'mh' + i; });
   const pick = book.id === 'ashta' ? heads.filter(h => h.classList.contains('mh')) : heads;
   const list = (pick.length >= 2 ? pick : heads).slice(0, 12);
-  box.innerHTML = list.map((h, i) => `<button class="chip${i === 0 ? ' sel' : ''}" data-to="${h.id}">${esc(short(h.textContent.trim().replace(/[:：]$/, ''), 22))}</button>`).join('');
+  box.innerHTML = list.map((h, i) => `<button class="chip${i === 0 ? ' sel' : ''}" data-to="${h.id}">${esc(short(headEn(h.textContent.trim().replace(/[:：]$/, '')), 22))}</button>`).join('');
   box.dataset.n = list.length;
   selectTab(tab);
 }
@@ -636,6 +675,7 @@ async function showSong(pos, keepTab, keepScroll) {
 
   // meaning: reader's language, falling back to the Tamil original
   let m = (await loadText(meaningFile(lang))).get(s.number);
+  $('song-meta').dataset.taOnly = m ? '' : '1';   // SCRUM-131: no meaning of this song in the chosen language
   if (!m && meaningFile(lang) !== 'meanings_ta.txt') m = (await loadText('meanings_ta.txt')).get(s.number);
   let mh = m && m.body ? nb(meaningHtml(m.body)) : '';
   if (summary) mh += (mh ? '\n\n— — —\n\n' : '') + nb(esc(summary));
@@ -676,8 +716,8 @@ function selectTab(t) {
   const meaningChips = t === 1 && +($('mean-chips').dataset.n || 0) > 0;
   $('mean-chips').classList.toggle('hidden', !meaningChips);
   $('lang-chips').classList.toggle('hidden', t === 1 || t === 3);
-  // Prabandham and Bhajan Songs have Tamil meanings only for now: say so instead of "Meaning in English"
-  const tamilOnly = typeof book !== 'undefined' && book && (book.id === 'ndp' || book.id === 'bhs') && prefs.lang !== 'ta';
+  // Prabandham and Bhajan Songs: most have a Tamil meaning only for now – say so only when this song has none in the chosen language
+  const tamilOnly = typeof book !== 'undefined' && book && (book.id === 'ndp' || book.id === 'bhs') && prefs.lang !== 'ta' && $('song-meta').dataset.taOnly === '1';
   $('song-meta').textContent = t === 1 ? (tamilOnly ? 'Meaning in Tamil (other languages coming soon)' : ({ en: 'Meaning in English', ta: 'தமிழில் பொருள்', kn: 'ಕನ್ನಡದಲ್ಲಿ ಅರ್ಥ', sa: 'अर्थः आङ्ग्लभाषायाम्' })[prefs.lang])
     : ($('song-meta').dataset.raga || '');
 }
