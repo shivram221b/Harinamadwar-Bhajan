@@ -3,7 +3,7 @@
  * meanings_<lang>.txt, audio.txt and the Audio/ folder, from the same place it is served. */
 'use strict';
 
-const WEB_VERSION = '4.47';
+const WEB_VERSION = '4.48';
 // The three books. Each book's files sit in its own folder (Divyanama at the top, Ashtapathy in ashtapathy/, Prabandham in prabandham/).
 const BOOKS = {
   dns: { id: 'dns', base: '', hash: '#song/', title: 'Divya Nama Sankeertanam', search: 'Search: section no. or song title', unit: 'songs' },
@@ -2149,7 +2149,9 @@ window.setSync = setSync;
 function forgetLoaded() { for (const o of [files, loaded, texts, audioMaps, headCache]) for (const k of Object.keys(o)) delete o[k]; }
 let syncBusy = false, syncFade = 0, syncAt = 0;
 async function refreshContent() {
-  if (!accessOn()) { checkUpdates(); return; }
+  const commBefore = store.get('seen.comm', null);   // SCRUM-140: redraw the satsangs when the admin page changed them
+  const commRedraw = () => { const h = location.hash || ''; if (store.get('seen.comm', null) !== commBefore && (!h || h === '#' || h === '#home' || h.startsWith('#satsang/'))) route(); };
+  if (!accessOn()) { openCommunityP = null; delete files['community/events.txt']; checkUpdates().then(commRedraw, () => { }); return; }   // SCRUM-140
   if (accessState !== 'open') { setSync(''); return; }
   if (!navigator.onLine) { setSync('offline'); return; }
   if (syncBusy) return;
@@ -2170,9 +2172,11 @@ async function refreshContent() {
       await Promise.all(keep.map(f => privateFile(f)));
     }
     delete files['community/events.txt'];
+    if (window.resetCommunity) window.resetCommunity();   // SCRUM-140: ask the server again, not the copy kept since the app opened
+    openCommunityP = null;
     await fetchText('community/events.txt').catch(() => { });
     await checkUpdates();
-    if (after !== before && !location.hash) route();
+    if (after !== before && !location.hash) route(); else commRedraw();
   })();
   try {
     await Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000))]);

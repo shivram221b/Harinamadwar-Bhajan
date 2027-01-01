@@ -258,6 +258,9 @@ function applyWatermark() {
 
 // ---------- satsangs, Learn and thoughts from the admin page instead of GitHub ----------
 let communityP = null;
+// SCRUM-140: forget the kept answer so a refresh really asks the server again (iPhone keeps the app open for hours)
+function resetCommunity() { communityP = null; }
+window.resetCommunity = resetCommunity;
 function communityFile(name) {
   if (!communityP) {
     communityP = rpc('app_community').then(r => { acc.set('community', r); if (r && r.version != null && window.seenContent) window.seenContent('comm', r.version); return r; })   // SCRUM-103
